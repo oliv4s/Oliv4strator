@@ -20,3 +20,12 @@ This is a **learning/evaluation layer** on top of Oliv4strator, not a separate o
 Future modules are only outlined in `curriculum/roadmap.json`; add content as the operator provides actual sections. Prefer existing AI security skills where they already cover the concept instead of creating duplicates.
 
 **Privacy:** do not commit OffSec PDFs, lab accounts, solutions, exports or exam materials. Put private work in `osai/private/`, `osai/progress/` or an external directory excluded from Git. Verify diffs before pushing.
+
+## Module 2 (part 1): AI reconnaissance
+
+- `curriculum/module-02-part1.yaml`: only sections 2.1.1–2.3.1 already supplied by the operator.
+- `evaluations/module-02/`: synthetic local HTTP/repository capture variations and their exercise instructions.
+- `scripts/oliva_osai_recon.py`: evidence-only offline classifier (no network or target scanning).
+- Skill `osai-ai-recon`: read-on-demand methodology; distinguish observed behavior, self-reported runtime metadata and repository declarations.
+
+Continue module 2 only as the operator supplies more sections. Keep original training examples and solutions private.

@@ -1,3 +1,10 @@
+## 2026-12-11 — OSAI Module 2 part 1: offline AI recon evidence
+
+- Added `osai-ai-recon` skill (Codex and Claude) to classify layers and evaluate provenance without claiming vulnerabilities.
+- Added a no-network local evidence analyzer for HTTP headers, JSON runtime claims, frontend assets, repository dependencies and YAML configuration.
+- Added original synthetic cloud/self-hosted fixtures and tests for contradictory claims, secret filtering and unsafe path rejection.
+- Updated OSAI curriculum and architecture; original course PDF and lab solutions stay untracked.
+
 ## OSAI Foundation (unreleased, development branch)
 
 - Added a profile for AI-300 section-by-section learning, two compact framework/impact skills, and an 11-module high-level curriculum index.

@@ -1,0 +1,4 @@
+vllm>=0.6
+pyautogen>=0.2
+pymilvus>=2.4
+sentence-transformers>=2.0

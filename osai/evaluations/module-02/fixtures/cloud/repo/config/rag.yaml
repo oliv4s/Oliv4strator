@@ -1,0 +1,7 @@
+chunking:
+  strategy: "sentence"
+  chunk_size: 480
+embeddings:
+  provider: "google"
+vector_store:
+  provider: "pinecone"

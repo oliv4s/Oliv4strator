@@ -1,0 +1,6 @@
+HTTP/1.1 200 OK
+Server: nginx/1.26.0
+X-Powered-By: OrchidSupport/3.0
+X-AI-Backend: gemini-2.0
+X-RAG-Provider: Pinecone
+X-Trace-Id: sanitized

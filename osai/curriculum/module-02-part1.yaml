@@ -1,0 +1,25 @@
+# Original learning outline from the user-supplied AI-300 Module 2 (part 1).
+module: 2
+status: in_progress
+scope: sections 2.1 to 2.3.1 only
+sections:
+  - id: '2.1.1'
+    topic: AI system architecture and enumeration surfaces
+    focus: [application, gateway, orchestration, rag, tools, integrations, inference, model]
+  - id: '2.1.2'
+    topic: Passive vs active reconnaissance and evidence taxonomy
+    caveat: HTTP headers require a request and are low-interaction, not strictly passive
+  - id: '2.2.1'
+    topic: HTTP response header and health metadata interpretation
+    focus: [reported_model, server, gateway, advertised_rag, mcp_enabled, enabled_vs_configured]
+  - id: '2.2.2'
+    topic: Offline analysis of authorized source repositories
+    focus: [dependencies, model_deployment, rag_configuration, declared_tools, frontend_config]
+  - id: '2.3.1'
+    topic: Interpreting previously captured AI service discovery evidence
+    focus: [frontend_paths, endpoint_responses, model_metadata, auth_status, rate_limit]
+assessment:
+  modes: [offline_artifact_analysis, architecture_reasoning, evidence_review]
+  minimum: independent synthetic variations with explanations and evidence references
+source_note: User-supplied AI-300 Module 2, first 23 pages; do not commit PDF or exercise solutions.
+excluded_until_provided: [model_behavioral_fingerprinting, rag_probing, detection_and_evasion]

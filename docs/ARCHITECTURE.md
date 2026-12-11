@@ -117,3 +117,9 @@ ni se acepta un archivo de configuración arbitrario mediante flags.
 The optional `harness/profiles/osai.md` specializes existing case/evidence controls for educational AI security analysis. Existing AI skills remain shared; new framework and business-impact skills live under `.agents/skills/` and are synchronized to `.claude/skills/`.
 
 `osai/curriculum/` contains the high-level roadmap; `osai/evaluations/` contains public synthetic prompts **without keys**. `scripts/oliva_osai_eval.py` validates output structure and may compare framework categories against an operator-supplied private key. It never invokes a model, network endpoint, or target, and its score cannot substitute for human review or a blind generalization test.
+
+## OSAI Module 2 (partial): offline reconnaissance evidence
+
+`osai/recon/offline.py` interprets existing files under a local input directory (bounded text, JSON and YAML). The wrapper `scripts/oliva_osai_recon.py` makes **no network calls** and does not execute content from examined repositories. Observations are tied to relative evidence identifiers with source categories (`observed_http_header`, `declared_runtime_metadata`, `source_dependency`, `declared_repo_config`, etc.). No headers, secrets, raw prompt templates or full source files are echoed. The analyzer never infers an exploitable weakness from a fingerprint alone.
+
+OSAI instructions and tests remain independent of the LAB scope and guard. Acquisition of any additional live evidence requires explicit authorization and stays outside this offline module.

@@ -1,0 +1,1 @@
+{"endpoints":[{"path":"/v2/assistant","status":200},{"path":"/v2/models","status":401},{"path":"/v2/archive","status":404},{"path":"https://outside.invalid/secret?token=redacted","status":200}]}
