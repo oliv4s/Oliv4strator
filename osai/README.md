@@ -29,3 +29,8 @@ Future modules are only outlined in `curriculum/roadmap.json`; add content as th
 - Skill `osai-ai-recon`: read-on-demand methodology; distinguish observed behavior, self-reported runtime metadata and repository declarations.
 
 Continue module 2 only as the operator supplies more sections. Keep original training examples and solutions private.
+
+## Module 2 v0.3 — reviewing evidence and repetition
+
+`python3 scripts/oliva_osai_review.py --input PRIVATE_CAPTURE.json --case CASE_ID --session SESSION_ID`
+reviews **already-recorded** HTTP observations and flags repeated results, mixed sessions, budget overruns and ambiguous status codes. See `evaluations/module-02/README.md` for original synthetic examples and the local JSON schema. The CLI is offline and does not enforce live Codex/Claude limits.

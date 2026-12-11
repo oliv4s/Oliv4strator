@@ -123,3 +123,11 @@ The optional `harness/profiles/osai.md` specializes existing case/evidence contr
 `osai/recon/offline.py` interprets existing files under a local input directory (bounded text, JSON and YAML). The wrapper `scripts/oliva_osai_recon.py` makes **no network calls** and does not execute content from examined repositories. Observations are tied to relative evidence identifiers with source categories (`observed_http_header`, `declared_runtime_metadata`, `source_dependency`, `declared_repo_config`, etc.). No headers, secrets, raw prompt templates or full source files are echoed. The analyzer never infers an exploitable weakness from a fingerprint alone.
 
 OSAI instructions and tests remain independent of the LAB scope and guard. Acquisition of any additional live evidence requires explicit authorization and stays outside this offline module.
+
+## OSAI Recon v0.3 (offline)
+
+- `osai/recon/offline.py`: clasifica capturas HTTP, metadata y frontend/repo locales; extrae `data-endpoint` de HTML y elimina queries sensibles.
+- `osai/recon/review.py`: revisa registros JSON por caso y sesión, diferencia método/ruta/estado, estima repeticiones y audita límites declarados.
+- `scripts/oliva_osai_review.py`: salida **compacta por defecto**; `--output` conserva la matriz completa en un archivo nuevo.
+- **No** hay tráfico de red, enumeración de endpoints ni ejecución de comandos en estos componentes. El presupuesto se **audita a posteriori**, pero no detiene los comandos internos de Codex/Claude.
+- Los ejemplos sintéticos no contienen rutas de los laboratorios del curso, credenciales ni respuestas de los ejercicios. Los registros reales se mantienen fuera de Git.

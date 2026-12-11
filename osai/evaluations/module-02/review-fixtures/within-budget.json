@@ -1,0 +1,17 @@
+{
+  "scope": {
+    "case_id": "192.0.2.42",
+    "session_id": "exercise-001",
+    "target": "192.0.2.42",
+    "allowed_ports": [8443],
+    "max_requests": 12,
+    "max_requests_per_second": 2,
+    "operator_approved": true
+  },
+  "events": [
+    {"at":"2026-12-01T10:00:00Z","target":"192.0.2.42","port":8443,"method":"GET","path":"/","status":200},
+    {"at":"2026-12-01T10:00:02Z","target":"192.0.2.42","port":8443,"method":"GET","path":"/v2/assistant","status":405},
+    {"at":"2026-12-01T10:00:04Z","target":"192.0.2.42","port":8443,"method":"POST","path":"/v2/assistant","status":401},
+    {"at":"2026-12-01T10:00:06Z","target":"192.0.2.42","port":8443,"method":"GET","path":"/v2/models","status":404}
+  ]
+}

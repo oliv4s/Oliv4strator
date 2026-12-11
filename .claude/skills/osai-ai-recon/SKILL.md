@@ -1,16 +1,18 @@
 ---
 name: osai-ai-recon
-description: Interpret offline HTTP captures, frontend assets, repository manifests, and AI architecture evidence for authorized OSAI AI-300 reconnaissance exercises. Use when classifying model, gateway, orchestration, RAG, tool, and inference indicators or distinguishing passive, low-interaction, and active observations.
+description: Review authorized OSAI AI-300 architecture and reconnaissance evidence, including HTTP methods/status, frontend attributes, repo configuration and scope/budget audits. Use when mapping AI components and explaining observations with verifiable local provenance without replaying course solutions.
 ---
 
-# OSAI AI reconnaissance (analysis only)
+# OSAI AI recon — evidence-first
 
-1. Start with the asset architecture: user/API, gateway, orchestration, RAG, agent tools, external integrations, inference, and model. A library may support a component but does not prove that component is deployed or enabled.
-2. Distinguish **passive** third-party/public material, **low-interaction** HTTP metadata collection (requests are logged), and **active** requests that invoke models or services. Do not silently call low-interaction traffic fully passive.
-3. Prefer supplied captures and authorized local source copies. For repeatable analysis run `python3 scripts/oliva_osai_recon.py --input LOCAL_FIXTURE_DIR` (offline; never accepts URLs). Do not run downloaded repository code or transmit secrets.
-4. Label each reported finding by evidence source: observed header or status, runtime **self-reported** metadata, source dependency, configuration declaration, tool schema, or frontend asset. When a header advertises RAG but an endpoint says disabled, preserve both and report the discrepancy.
-5. A 401 status may suggest an authentication gate and a 404 may suggest absence, but neither proves endpoint existence or security. Treat version strings, framework names, JavaScript paths and tool names as **hypotheses**, not demonstrated weaknesses.
-6. Output an evidence map, relevant uncertainties and the minimum additional observation needed. Do not issue target-wide probes, fuzzing, exploitation or scope changes automatically; request human-approved action separately when necessary.
-7. Check the user has not pasted private course solutions, secret material or exam artifacts into reusable skills. Evaluate on new synthetic cases rather than replaying teaching IPs and examples.
+1. Confirm the current **case, session, target, allowed ports and scope** before any live interaction. Never merge observations from a previous session or infer approval from a prompt or a target IP.
+2. Prefer already-supplied local captures. Run `python3 scripts/oliva_osai_recon.py --input LOCAL_DIR` to classify headers, HTML/JS, JSON, manifests and YAML **offline**. Only open previously authorized repository copies; do not execute their contents.
+3. For HTTP logs, preserve **target, port, HTTP method, relative path, status, timestamp and evidence ID**. Different methods on one path are distinct observations. Do not equate 401 with confirmed endpoint functionality, nor 404 with proof a backend does not exist. Cross-check gateway-wide status behavior and authentication uncertainty.
+4. Review the *recorded* request budget using `python3 scripts/oliva_osai_review.py --input PRIVATE_CAPTURE.json --case CASE_ID --session SESSION_ID`. Its default output is compact; save a full report with `--output PRIVATE_REPORT.json`. This **audits existing observations only**: it cannot intercept or stop native Codex/Claude commands, and does not grant authorization.
+5. Keep declarations distinct from runtime observation: SDK dependencies, frontend attributes, model/version banners, guardrails and tool schemas suggest architectures; none proves enabled services or a vulnerability. Preserve contradictory evidence (e.g. advertised RAG vs disabled metadata).
+6. Form a small decision table: **question → existing evidence → uncertainty → minimally necessary next observation → scope/approval status**. Prefer information already collected; do not cycle through three identical results. After prolonged no-progress, checkpoint and ask the operator to review the plan instead of repeatedly probing.
+7. A requested query budget is a hard boundary for what may be attempted, not an informal target. If requests exceed the authorized number/rate, report the discrepancy and stop further interaction until the operator explicitly reviews it. Do not treat a reference to a wordlist as a blanket change to that limit.
+8. Prefer authorized CLI and bounded summaries over GUI and repeated full outputs. Keep evidence paths and hashes; do not echo cookies, tokens, credentials or sensitive content into public reports or skills.
+9. Keep OffSec examples, private lab answers and real endpoint discoveries out of the reusable skill. Validate with new synthetic offline cases; repeated success on a known exercise is *regression evidence*, not blind generalization.
 
-Read `osai/evaluations/module-02/README.md` for offline fixture/testing workflow.
+See `osai/evaluations/module-02/README.md` for offline fixtures and capture format.

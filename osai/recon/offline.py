@@ -20,6 +20,7 @@ SAFE_PATH = re.compile(r"/[A-Za-z0-9_./-]{0,160}\Z")
 DEP_NAME = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]+)(?:\s*\[.*?\])?\s*(?:[<>=!~].*)?$", re.I)
 KEY_VALUE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9_]*)\s*:\s*(.*?)\s*$")
 FRONTEND_KEYS = re.compile(r"\b(apiBase|assistantEndpoint|baseURL|apiEndpoint|chatEndpoint)\s*:\s*['\"]([^'\"\r\n]+)['\"]", re.I)
+DATA_ENDPOINT = re.compile(r"\bdata-endpoint\s*=\s*['\"]([^'\"\r\n]+)['\"]", re.I)
 SCRIPT_SRC = re.compile(r"<script\b[^>]*\bsrc\s*=\s*['\"]([^'\"\r\n]+)['\"]", re.I)
 ALLOW_EXT = {".txt", ".http", ".headers", ".json", ".yaml", ".yml", ".js", ".html"}
 DEPENDENCIES = {
@@ -213,6 +214,9 @@ def analyze(root: Path) -> dict[str, Any]:
                 add("application", "frontend_api_path", match.group(2),
                     f"{rel}:{match.group(1)}", "declared_frontend_config", endpoint=True)
             if path.suffix.lower() == ".html":
+                for match in DATA_ENDPOINT.finditer(data):
+                    add("application", "frontend_data_endpoint", match.group(1),
+                        f"{rel}:data_endpoint", "declared_frontend_asset", endpoint=True)
                 for match in SCRIPT_SRC.finditer(data):
                     add("application", "local_script_path", match.group(1),
                         f"{rel}:script_src", "declared_frontend_asset", endpoint=True)

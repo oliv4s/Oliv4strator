@@ -1,3 +1,10 @@
+## 2026-12-11 — OSAI Recon v0.3: evidence matrix and offline budget review
+
+- Added bounded, offline HTTP event review by case/session, method/path/status, evidence IDs, duplicate signature detection, 15-minute no-progress alerts, and operator-declared budget/scope auditing.
+- Added compact CLI output for context efficiency, original TEST-NET fixtures and regression tests; full JSON matrix is optional and never overwrites existing files.
+- Expanded passive HTML asset extraction for `data-endpoint` attributes while stripping query values; no automated enumeration, execution or new target access.
+- Refined Codex/Claude OSAI recon skill: uncertainty, human-authorized limits and non-repetition. Native client tools are **not** intercepted or blocked by this offline reviewer.
+
 ## 2026-12-11 — OSAI Module 2 part 1: offline AI recon evidence
 
 - Added `osai-ai-recon` skill (Codex and Claude) to classify layers and evaluate provenance without claiming vulnerabilities.
