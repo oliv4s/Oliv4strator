@@ -37,3 +37,11 @@ __pycache__/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# OSAI: privately held course materials, observations and grading keys.
+/osai/private/
+/osai/progress/
+/osai/runs/
+/osai/knowledge/private/
+/osai/evaluations/**/answers.private.json
+/osai/evaluations/**/predictions*.json

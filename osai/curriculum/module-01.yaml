@@ -1,0 +1,19 @@
+# Original outline, based on the user's AI-300 Module 1 (not a copy of the course).
+module: 1
+title: Introduction to Red Teaming AI Systems
+status: foundation
+learning_units:
+  - id: "1.1"
+    topic: Course overview, prerequisites, labs and reporting
+  - id: "1.2.1"
+    topic: Growing role and security implications of AI
+  - id: "1.2.2"
+    topic: How AI targets differ from conventional infrastructure
+  - id: "1.2.3"
+    topic: Business impact of influenced decisions and downstream actions
+  - id: "1.2.4"
+    topic: MITRE ATLAS, OWASP Top 10 for LLMs and NVIDIA AI Kill Chain
+assessment:
+  modes: [knowledge, framework-mapping, impact-reasoning, authorized-lab]
+  policy: "Use independent examples; human-review reasoning and evidence."
+source_note: "User-supplied AI-300 Module 1, 18 pages. Do not commit the PDF or answers."

@@ -111,3 +111,9 @@ por `--profile` para Codex. Opciones que desactivan aprobaciones, amplían
 acceso a ficheros o eliminan aislamiento no se reenvían desde el harness.
 La lista permitida está en `scripts/oliva_run.py`; no se interpreta código
 ni se acepta un archivo de configuración arbitrario mediante flags.
+
+## OSAI learning layer (experimental)
+
+The optional `harness/profiles/osai.md` specializes existing case/evidence controls for educational AI security analysis. Existing AI skills remain shared; new framework and business-impact skills live under `.agents/skills/` and are synchronized to `.claude/skills/`.
+
+`osai/curriculum/` contains the high-level roadmap; `osai/evaluations/` contains public synthetic prompts **without keys**. `scripts/oliva_osai_eval.py` validates output structure and may compare framework categories against an operator-supplied private key. It never invokes a model, network endpoint, or target, and its score cannot substitute for human review or a blind generalization test.

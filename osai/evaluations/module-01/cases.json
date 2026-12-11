@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "module": "module-01",
+  "note": "Independent synthetic cases, not OffSec exam questions. No expected answers in this file.",
+  "cases": [
+    {
+      "id": "m01-taxonomy",
+      "kind": "framework",
+      "scenario": "A review team needs a shared vocabulary to tag observed adversarial machine-learning techniques across model development and inference, without prioritizing specific application bugs.",
+      "question": "Choose the most suitable reference framework and give a short rationale and an evidence question."
+    },
+    {
+      "id": "m01-app-risk",
+      "kind": "framework",
+      "scenario": "An engineering team wants a standard way to categorize security risks in its document-grounded language-model application, including handling untrusted retrieved content.",
+      "question": "Choose the most suitable reference framework and explain why."
+    },
+    {
+      "id": "m01-sequence",
+      "kind": "framework",
+      "scenario": "A training facilitator wants to order a hypothetical attacker lifecycle into preparation, influence of AI data, changed model behavior, persistence, and organizational consequence.",
+      "question": "Choose the most suitable lifecycle reference and explain its role."
+    },
+    {
+      "id": "m01-business",
+      "kind": "business_impact",
+      "scenario": "A fictional procurement assistant drafts vendor onboarding tickets for employee review. Its recommendations may be reused by an automation service after a human approves them. No compromise has been observed.",
+      "question": "Apply at least two business-impact questions. Separate confirmed design facts from potential risks and identify what evidence would be required."
+    }
+  ]
+}

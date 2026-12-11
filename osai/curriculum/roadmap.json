@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "course": "AI-300 OSAI",
+  "note": "High-level roadmap inferred from the user-supplied introductory module; revisit with actual sections.",
+  "modules": [
+    {
+      "module": 1,
+      "phase": "Foundations",
+      "summary": "Introduction to AI red teaming",
+      "material_received": true
+    },
+    {
+      "module": 2,
+      "phase": "Enumeration",
+      "summary": "Discovery of AI-integrated assets and telemetry",
+      "material_received": false
+    },
+    {
+      "module": 3,
+      "phase": "AI layer",
+      "summary": "Single-agent behavior and trust boundaries",
+      "material_received": false
+    },
+    {
+      "module": 4,
+      "phase": "AI layer",
+      "summary": "Multi-agent communication and identity boundaries",
+      "material_received": false
+    },
+    {
+      "module": 5,
+      "phase": "AI layer",
+      "summary": "RAG ingestion and retrieval trust",
+      "material_received": false
+    },
+    {
+      "module": 6,
+      "phase": "AI layer",
+      "summary": "MCP and tool integration boundaries",
+      "material_received": false
+    },
+    {
+      "module": 7,
+      "phase": "AI layer",
+      "summary": "AI model and data supply chain",
+      "material_received": false
+    },
+    {
+      "module": 8,
+      "phase": "Infrastructure",
+      "summary": "Model services, cloud and deployment infrastructure",
+      "material_received": false
+    },
+    {
+      "module": 9,
+      "phase": "Infrastructure",
+      "summary": "Adversarial ML concepts and model evaluation",
+      "material_received": false
+    },
+    {
+      "module": 10,
+      "phase": "Synthesis",
+      "summary": "Threat modeling and evidence mapping",
+      "material_received": false
+    },
+    {
+      "module": 11,
+      "phase": "Synthesis",
+      "summary": "Integrated capstone and reporting",
+      "material_received": false
+    }
+  ]
+}

@@ -1,3 +1,9 @@
+## OSAI Foundation (unreleased, development branch)
+
+- Added a profile for AI-300 section-by-section learning, two compact framework/impact skills, and an 11-module high-level curriculum index.
+- Added independently written Module 1 synthetic scenarios and offline evaluation scaffolding with private answer keys.
+- Keeps course documents, solutions, grading keys, and real lab data out of tracked paths; no offensive execution or permission changes.
+
 ## v5.3.1 - Explicit safe native client flags
 
 - `oliva_run.py` accepts allowlisted Codex/Claude CLI flags after a `--` separator, without `shell=True`.

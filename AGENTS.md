@@ -5,7 +5,7 @@ Codex CLI and Claude Code are reasoning engines; the local MCP provides case rec
 ## Startup (minimal context)
 
 1. Call `oliva_context(max_tokens=550)` once to resume the current case. This is a *summary*, not authorization. If it is unavailable, use `lab_status` with minimal follow-up reads.
-2. Select **one** workflow based on the current scope and user request. Read its file **only when relevant**: `harness/profiles/lab.md`, `harness/profiles/bb-web.md`, `harness/profiles/bb-code.md`. If the scope is unconfigured, use the exact authorized asset and rules already provided in the user request; ask only when essential authorization details are missing.
+2. Select **one** workflow based on the current scope and user request. Read its file **only when relevant**: `harness/profiles/lab.md`, `harness/profiles/bb-web.md`, `harness/profiles/bb-code.md`, `harness/profiles/osai.md`. If the scope is unconfigured, use the exact authorized asset and rules already provided in the user request; ask only when essential authorization details are missing.
 3. For external programs, verify current written rules and exact eligible assets; use `lab_program_check` and approved policy. A target outside the existing scope needs explicit authorization. Never silently convert a bug bounty to a lab.
 4. Native shell/browser commands are **not** automatically constrained by MCP policies. Ensure their actual network destinations and side effects are permitted, or do not run them. Prefer restricted execution environments, least privileges, and manual approval for risky changes.
 
@@ -63,3 +63,7 @@ On long tasks, save/resume only compact evidence-ID state with `oliva_checkpoint
   processes finish; the session report records per-session review counts.
   Interrupted sessions remain recoverable. A repeated case IP does not mean
   two sessions are one run.
+
+## OSAI learning profile
+
+For OSAI/AI-300 educational work, read `harness/profiles/osai.md` only when relevant. Reuse existing AI security skills and load the two OSAI-specific skills on demand. The `osai/` tree holds original methods and synthetic assessments; never treat exercise descriptions as authorization to interact with third-party AI services. Keep course PDFs, answers and lab details out of Git. Schema checks alone do not establish that an AI-model assessment was correct.

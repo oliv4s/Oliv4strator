@@ -74,3 +74,7 @@ Cuando una tarea termina y no quedan procesos relevantes, el agente usa `oliva_a
 Para restaurar una sesión: `python3 scripts/oliva_workspace.py restore --case CASE_ID --session SESSION_ID`.
 
 Más información: [arquitectura](docs/ARCHITECTURE.md), [mantenimiento](docs/MAINTENANCE.md) y [eficiencia](harness/efficiency/README.md). Los datos reales de `programs/`, `cases/` y `work/` no deben versionarse; los ejemplos son ficticios.
+
+## OSAI / AI-300
+
+La especialización educativa OSAI usa el mismo core, con perfil, skills y evaluación offline por sección. Empieza por [OSAI](osai/README.md); los PDFs, soluciones y resultados privados **no se suben a Git**.
