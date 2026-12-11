@@ -9,6 +9,8 @@ cwd = ".."
 required = true
 startup_timeout_sec = 15
 tool_timeout_sec = 960
+# Inherit only the launcher session identifiers (not credentials).
+env_vars = ["OLIVA_CASE_ID", "OLIVA_SESSION_ID", "OLIVA_WORKSPACE"]
 default_tools_approval_mode = "auto"
 
 [mcp_servers.oliva_lab.tools.lab_scope]

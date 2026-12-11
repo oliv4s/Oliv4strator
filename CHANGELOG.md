@@ -1,3 +1,26 @@
+## v5.3.1 - Explicit safe native client flags
+
+- `oliva_run.py` accepts allowlisted Codex/Claude CLI flags after a `--` separator, without `shell=True`.
+- Validates extra options before allocating a workspace. Rejects approval/sandbox bypass flags and arbitrary configuration overrides.
+- Adds offline regression tests and concise README examples. No change to session finalization or scope enforcement.
+
+## v5.3 - Session guard, bounded CLI capture and offline wait diagnostics
+
+- Added explicit, nonsecret launcher session-ID inheritance for the Codex stdio MCP via `env_vars` (existing custom lists require review).
+- Added per-session, privacy-minimal preflight and guard state with evidence-ID progress validation, scope mismatch warnings and a soft 15-minute no-progress reminder.
+- Added advisory thresholds: 90s reported waits, three consecutive identical MCP results, and manual USD spend review at 0.75/1.00; no provider billing integration or native Codex command/approval interception.
+- Added stdin-only bounded output capture helper, per-export-session tool-wait diagnostics and optional guard counters in the artifact finalization report.
+- Prefer noninteractive CLI for equivalent approved work; use GUI when necessary. Do not auto-run commands, disable approvals or expand target scope.
+- Simplified README and expanded architecture/maintenance documentation. New regression tests are synthetic and offline.
+
+## v5.2 - Research references, bounded outputs and diagnostics
+
+- Added `oliva_research` for public NVD/GitHub advisory reference metadata and public GitHub repository metadata with strict endpoint allowlisting, no redirects, 6-hour cache and bounded responses. No target-scope expansion or code execution.
+- Added `oliva_output` for bounded reading of text files already saved in a managed case workspace; native Codex exec is not intercepted.
+- Added anonymized hook-denial diagnostics (`oliva_diagnostics`); client-native approvals remain outside this telemetry.
+- Finalization writes an evidence-free counts report to the private case directory, retaining idempotence.
+- Expanded user-facing README and architecture notes. Changes are designed for a separate feature branch.
+
 ## 2026-11-26 - v5.1: mantenimiento y privacidad
 
 - Perfiles reales de programas fuera del repositorio; pruebas de politica con fixtures ficticios.

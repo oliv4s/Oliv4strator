@@ -12,6 +12,9 @@ MCP (codex_lab_mcp.py) / CLI adapters
     +-- contexto compacto: oliva_context.py
     +-- checkpoint y telemetria: harness/efficiency/
     +-- ciclo de vida local: oliva_artifact, workspace.py, artifacts.py
+    +-- investigacion publica: oliva_research -> NVD / GitHub Advisories (solo lectura)
+    +-- observabilidad: oliva_diagnostics (bloqueos del hook anonimos)
+    +-- salida compacta: oliva_output (lectura acotada de archivos en workspace)
     v
 cases/<case_id>/         - expediente, eventos, pruebas retenidas
 memory/                  - lecciones generales (locales)
@@ -52,3 +55,59 @@ Mantenimiento -> previsualizacion; purga de cuarentenas >= 7 dias
 - La gestion de alcance y de permisos permanece independiente de los scripts de mantenimiento.
 
 Ver [Mantenimiento](MAINTENANCE.md) para operaciones de recuperacion y limpieza.
+
+## Eficiencia v5.2
+
+- `oliva_research` consulta fuentes publicas **predefinidas** para CVEs y metadatos de repositorios. No amplía `scope.json`, no permite URLs arbitrarias y no descarga herramientas. Tiene cache de 6 horas en `work/research-cache`.
+- `oliva_output` lee, mediante rutas relativas, archivos de texto **ya existentes** en el workspace de la sesion; no intercepta `exec_command` ni ejecuta comandos. Es el agente quien decide guardar salidas largas en su workspace.
+- `oliva_diagnostics` resume categorías de denegaciones del hook, sin argumentos. Las aprobaciones internas de Codex no están disponibles para este registro y siguen vigentes.
+- `oliva_artifact(finalize)` genera un resumen de cierre con recuentos en `cases/<case>/session-reports/`. Una sesión interrumpida conserva el workspace.
+- El contenido obtenido de la red es no confiable y nunca dicta instrucciones ni autoriza ampliar el alcance del objetivo.
+
+## Observabilidad y decisión v5.3
+
+```text
+oliva_run.py ----> workspace + guard.initialize + scope preflight
+   |                   |
+   +-- client CLI      +-- cases/<case>/session-review/<session>.json
+   |                   |   tiempo desde evidencia, repeticiones MCP (si
+   |                   |   se hereda contexto), intervenciones declaradas,
+   |                   |   coste acumulado introducido por el operador
+   +-- soft watcher --> aviso local, NO interrumpe comandos del cliente
+
+codex_lab_mcp.py --> oliva_guard(status/progress/note) --> revisión
+                 --> oliva_artifact(finalize) --> session-reports/<session>.json
+
+oliva_capture.py -- stdin de CLI no interactiva --> work/temp/.../captures/*.txt
+oliva_output ---------------------------------> fragmentos de texto acotados
+oliva_review_export.py -----------------------> informe offline por rollout
+```
+
+Los avisos **no** son un control de autorización ni un monitor completo de
+Codex. El MCP puede no heredar las variables `OLIVA_CASE_ID` y
+`OLIVA_SESSION_ID`; en ese caso se necesitan identificadores explícitos, y
+la instrumentación automática MCP por sesión puede estar incompleta.
+Las llamadas nativas `exec_command`, `write_stdin`, `view_image` y las
+aprobaciones del cliente no se interceptan. Para ellas, usar export redactado
+o intervenciones declaradas por el operador, sin inferir acciones no vistas.
+
+La preferencia por CLI es una estrategia de fiabilidad y reducción de
+interacciones, **no una regla para eludir controles de acceso**. Una GUI sigue
+siendo válida cuando sea necesaria o la única interfaz soportada.
+
+**Herencia MCP:** `.codex/config.example.toml` incluye `env_vars` de Codex
+para `OLIVA_CASE_ID`, `OLIVA_SESSION_ID` y `OLIVA_WORKSPACE`.
+`scripts/configure_codex.py` añade esas variables a la configuración local
+si aún no existe `env_vars`. No cambia las políticas de aprobación ni el
+sandbox. Si hay una configuración `env_vars` personalizada, revisa que incluya
+las tres; una instancia MCP ya arrancada debe reiniciarse.
+
+## Opciones de arranque del cliente (v5.3.1)
+
+`oliva_run.py` separa las opciones del harness de las opciones nativas con `--`.
+Una allowlist por cliente valida cada opción **antes** de crear un workspace;
+se pasa una lista `argv` a `subprocess.call` (sin shell). El perfil se controla
+por `--profile` para Codex. Opciones que desactivan aprobaciones, amplían
+acceso a ficheros o eliminan aislamiento no se reenvían desde el harness.
+La lista permitida está en `scripts/oliva_run.py`; no se interpreta código
+ni se acepta un archivo de configuración arbitrario mediante flags.
