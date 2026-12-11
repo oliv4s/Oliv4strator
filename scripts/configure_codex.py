@@ -49,6 +49,12 @@ def absolute_config(source: str) -> str:
                                  lambda _: f"{key} = {value}", section)
         if count != 1:
             raise ValueError(f"Falta la clave {key} en la configuración MCP")
+    # Codex starts stdio MCP servers with its own environment whitelist.
+    # Explicit inheritance of only launcher session IDs makes the per-run
+    # guard reliable, without copying passwords, tokens or global shell vars.
+    if not re.search(r'(?m)^env_vars\s*=', section):
+        section += ('\nenv_vars = ["OLIVA_CASE_ID", "OLIVA_SESSION_ID", '
+                    '"OLIVA_WORKSPACE"]\n')
     configured = source[:start] + section + source[end:]
     for tool in ("lab_scope", "lab_program_activate"):
         marker = f"[mcp_servers.oliva_lab.tools.{tool}]"

@@ -1,8 +1,8 @@
 # Oliv4strator
 
-Orquestador modular para evaluaciones de seguridad **autorizadas**. Compatible con **Codex CLI** y **Claude Code CLI**; organiza alcance, herramientas, evidencias, memoria y sesiones locales.
+Orquestador modular de evaluaciones de seguridad **autorizadas** con Codex CLI o Claude Code. Mantiene alcance, casos, evidencias y sesiones separadas; puede consultar CVEs/advisories públicos de solo lectura y reutilizar resultados compactos. Las aprobaciones del cliente siguen vigentes.
 
-## Inicio rápido (Kali Linux)
+## Instalación
 
 ```bash
 git clone https://github.com/oliv4s/Oliv4strator.git
@@ -10,74 +10,67 @@ cd Oliv4strator
 python3 scripts/bootstrap.py
 ```
 
-Necesitas Python 3, un cliente Codex o Claude configurado y sus dependencias. `bootstrap.py` prepara la configuración local del MCP. Comprueba las herramientas con `/mcp` dentro del cliente.
+Configura tu cliente y su modelo/API antes de arrancar. Tras actualizar, ejecuta `python3 scripts/configure_codex.py` para añadir la herencia de identificadores de sesión al MCP local (sin copiar secretos). Comprueba el MCP con `/mcp`.
 
-**Iniciar una sesión con temporales propios:**
+## Ejecutar
 
 ```bash
-python3 scripts/oliva_run.py --case CASE_ID --client codex --profile deepseek
+# Nueva evaluación. Revisa antes las notas/instrucciones del laboratorio.
+python3 scripts/oliva_run.py --case CASE_ID --client codex --profile deepseek --setup-reviewed
+
+# Diagnóstico local sin objetivo: identificador especial para una sesión de código.
+python3 scripts/oliva_run.py --case code-0000000000000053 --client codex --profile deepseek
 ```
 
-Sustituye `CASE_ID` por el identificador local del expediente autorizado. Para Claude usa `--client claude` sin `--profile`. Al salir, el lanzador muestra si el workspace quedó activo o finalizado, sin borrar nada por su cuenta. Conserva los permisos normales del cliente; **no desactiva sus aprobaciones**.
+`CASE_ID` es una IP válida o un identificador admitido por `casebook.py`. El lanzador crea un workspace privado y avisa si el `scope` activo no coincide; **no cambia automáticamente el objetivo**. Usa `--setup-reviewed` solo tras leer las notas de HTB y los prerrequisitos proporcionados. Para Claude usa `--client claude`, sin `--profile`.
 
-## Perfiles
+**Opciones adicionales del cliente:** ponlas después de `--`; el lanzador valida una lista corta antes de arrancar (nunca las ejecuta mediante una shell):
 
-| Perfil | Uso |
-|---|---|
-| LAB | Laboratorios y ejercicios autorizados. |
-| BB-Web | Programas web con política y activos declarados. |
-| BB-Code | Revisión de código y repositorios autorizados. |
+```bash
+# Codex: modelo, búsqueda pública y opciones de visualización.
+python3 scripts/oliva_run.py --case CASE_ID --client codex --profile deepseek -- --model deepseek-flash --no-alt-screen
 
-Los ejemplos `programs/demo-program/` y `programs/demo-code/` son ficticios. Los perfiles de programas reales y sus reglas se guardan **solo localmente**, fuera de Git. No utilices un ejemplo como autorización real.
+# Claude: modelo, esfuerzo y salida detallada.
+python3 scripts/oliva_run.py --case CASE_ID --client claude -- --model sonnet --effort high --verbose
+```
 
-## Consulta de CVEs y resultados compactos
+Opciones compatibles: Codex (`--model`/`-m`, `--search`, `--no-alt-screen`, `--no-daemon`, `--strict-config`, `--sandbox read-only|workspace-write`, `--ask-for-approval on-request`) y Claude (`--model`, `--effort low|medium|high`, `--verbose`, `--no-session-persistence`, `--permission-mode default|plan`). Opciones que eliminan aprobaciones o aislamiento, como `--yolo`, se rechazan deliberadamente en este lanzador de evaluaciones. El cliente podría cambiar las opciones soportadas entre versiones.
 
-`oliva_research` consulta automaticamente metadatos publicos de **NVD**, **GitHub Advisories** y repositorios publicos GitHub (sin modificar el alcance de la evaluacion). Las respuestas son cortas, citan la fuente y se guardan temporalmente en cache. No descarga ni ejecuta herramientas; el codigo externo requiere revision y aprobacion independientes.
+**Prioridad CLI:** cuando una tarea se pueda realizar de forma equivalente y autorizada en terminal, prefiérela a GUI/RDP. Si la interfaz gráfica es imprescindible, úsala; evita repetir una acción que no produce evidencia nueva. Para salidas largas, guarda el texto localmente y consulta solo fragmentos.
 
-`oliva_output` permite leer fragmentos de archivos de salida largos guardados en el workspace del caso, sin enviar todo el log al modelo. No intercepta las herramientas nativas de Codex. `oliva_diagnostics` informa de bloqueos del hook sin revelar comandos o secretos; las aprobaciones nativas de Codex siguen siendo independientes.
+## Consultas y eficiencia
+
+- `oliva_research`: NVD, GitHub Advisories y metadatos de repositorios públicos (solo lectura, caché; no amplía el scope ni ejecuta código de terceros).
+- `oliva_output`: lee resúmenes o rangos de archivos de texto del workspace (no intercepta comandos nativos de Codex).
+- `oliva_guard`: preflight, progreso con IDs de evidencia reales y alertas de esperas o repeticiones **MCP**. Si el MCP no recibe las variables del lanzador, suministra `case_id` y `session_id` explícitos.
+- `oliva_diagnostics`: motivos agregados de denegación del hook; no ve los diálogos de aprobación nativos de Codex.
+- Umbrales iniciales: **90 s** de espera informada, **15 min** sin evidencia nueva verificada (tiempo de reloj), **3** respuestas MCP idénticas consecutivas; **0,75 USD** de aviso y **1,00 USD** para revisión si introduces el coste real.
+
+```bash
+# Guardar stdout de una herramienta de línea de comandos NO interactiva:
+# COMANDO_AUTORIZADO | python3 scripts/oliva_capture.py --case CASE_ID --session SESSION_ID
+
+# Consultar el estado/coste comunicado (nunca obtiene facturas de DeepSeek):
+python3 scripts/oliva_guard.py --case CASE_ID --session SESSION_ID status
+python3 scripts/oliva_guard.py --case CASE_ID --session SESSION_ID spend --usd 0.75
+
+# Analizar un export de sesiones, sin mezclar sesiones que comparten IP:
+python3 scripts/oliva_review_export.py export-test6.zip
+```
+
+El lanzador ofrece avisos locales, pero **no puede cancelar comandos `exec_command`/`write_stdin` internos** ni garantizar un límite de facturación. Los umbrales solicitan revisión y checkpoint; no sustituyen los permisos ni demuestran que un intento sea inútil.
 
 ## Sesiones, evidencias y limpieza
 
-- Cada sesión usa `work/temp/<case>/<session>/`.
-- El agente puede registrar evidencias verificadas para conservarlas en `cases/<case>/evidence/retained-artifacts/`.
-- Tras finalizar de forma controlada, `oliva_artifact(finalize)` genera un resumen en `cases/<case>/session-reports/`, elimina los temporales explícitamente descartables que no hayan cambiado y mueve los desconocidos a `work/quarantine/`.
-- **Si Codex/Claude se interrumpe, no se borra nada automáticamente.** La cuarentena se mantiene al menos siete días y puede restaurarse.
-
 ```bash
-# Ver sesiones sin leer su contenido
 python3 scripts/oliva_sessions.py list
-
-# Comprobar una sesión concreta
-python3 scripts/oliva_workspace.py status --case CASE_ID --session SESSION_ID
-
-# Vista previa de cuarentenas caducadas (no borra nada)
-python3 scripts/oliva_sessions.py prune
-
-# Borrar solo cuarentenas elegibles, después de revisar
-python3 scripts/oliva_sessions.py prune --apply
+python3 scripts/oliva_sessions.py list --case CASE_ID
+python3 scripts/oliva_sessions.py prune          # vista previa
+python3 scripts/oliva_sessions.py prune --apply  # solo cuarentenas caducadas >=7 días
 ```
 
-Para restaurar una sesión, gestionar un cierre interrumpido y conocer las limitaciones de `/tmp`: [Mantenimiento](docs/MAINTENANCE.md).
+Cuando una tarea termina y no quedan procesos relevantes, el agente usa `oliva_artifact(action="finalize")`: conserva las evidencias registradas, elimina únicamente descartables **identificados y sin cambios** y coloca los demás archivos en cuarentena recuperable. En una interrupción **no se borra nada automáticamente**. El cierre deja un informe por **caso y sesión** en `cases/<case_id>/session-reports/<session_id>.json`.
 
-## Arquitectura y verificación
+Para restaurar una sesión: `python3 scripts/oliva_workspace.py restore --case CASE_ID --session SESSION_ID`.
 
-```text
-Codex / Claude
-  -> AGENTS.md + skills bajo demanda
-  -> MCP local (codex_lab_mcp.py)
-  -> expedientes, memoria, alcance y herramientas
-  -> work/temp (trabajo) / cases (evidencia) / work/quarantine (recuperación)
-```
-
-El núcleo es compartido y las skills son específicas por perfil. La memoria no reentrena los modelos: guarda conocimientos locales para consulta selectiva. El consumo de tokens se compara con pruebas reproducibles, no a partir de una sola máquina.
-
-- [Arquitectura](docs/ARCHITECTURE.md) · [Mantenimiento](docs/MAINTENANCE.md) · [Cambios](CHANGELOG.md)
-- [Diseño del harness](harness/README.md) · [Ejemplos de programa](programs/demo-program/)
-
-```bash
-python3 -m unittest discover -s scripts -p 'test_*.py' -q
-python3 scripts/validate_skills.py
-git status --short
-```
-
-**Privacidad y seguridad:** `cases/`, `memory/`, `work/`, credenciales y programas reales no deben publicarse. El alcance debe validarse antes de cualquier operación externa. El cierre local nunca borra artefactos de sistemas remotos ni el `/tmp` global.
+Más información: [arquitectura](docs/ARCHITECTURE.md), [mantenimiento](docs/MAINTENANCE.md) y [eficiencia](harness/efficiency/README.md). Los datos reales de `programs/`, `cases/` y `work/` no deben versionarse; los ejemplos son ficticios.

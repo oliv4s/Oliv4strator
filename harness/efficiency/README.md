@@ -181,3 +181,28 @@ The v5 lifecycle introduces no new LLM calls beyond the single end-of-task
 MCP call and selective artifact registrations. Whether it saves tokens must
 be validated against comparable tasks; unrelated lab difficulty changes do
 not establish causality.
+
+## V5.3 - stall/cost review and CLI-oriented output
+
+- `guard.py` stores a minimal per-case, per-session review state; scope mismatch
+  is flagged without modifying scope. `oliva_guard` requires real evidence IDs
+  for progress and does not permit the model to update USD spent.
+- `oliva_run.py` starts a **soft** wall-clock review monitor. If it reports 15
+  minutes without verified progress, inspect pending approvals, interactive
+  processes and existing evidence instead of repeating calls. The monitor
+  does **not** terminate or intercept native Codex processes.
+- `scripts/oliva_guard.py ... spend --usd X` records a manual cumulative
+  provider spend. Review at >=$1.00; there is no real-time billing feed.
+- `oliva_capture.py` accepts stdout on stdin from noninteractive tools and
+  saves a bounded file. `oliva_output` retrieves short excerpts. No command
+  execution is implemented by the capture helper.
+- `oliva_review_export.py ZIP` gives separate metrics per rollout even when
+  two rollouts share the same case IP or identical case inventories.
+- After finalization, the report adds `efficiency_review` if a guard exists.
+  Unknown/untrusted artifacts are still quarantined and active sessions are
+  never automatically cleaned by simply exiting the client.
+
+Codex may not inherit `$OLIVA_CASE_ID`/`$OLIVA_SESSION_ID` by default.
+After upgrading, run `python3 scripts/configure_codex.py` and restart the
+client. The project MCP config now uses Codex's `env_vars` whitelist for
+these non-secret IDs; if a custom list already exists, merge it yourself.

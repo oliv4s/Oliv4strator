@@ -254,6 +254,27 @@ def finalize(repo: Path, case_id: str, session_id: str,
                 ('case_id', 'session_id', 'state', 'outcome', 'finalized_at',
                  'retained', 'discarded', 'quarantined')})
             final['report_saved'] = True
+            # Optional, per-session diagnostics. The real artifact manifest is
+            # authoritative; a broken guard must never undo a safe finalization.
+            try:
+                from . import guard
+                assessment = guard.complete(repo, case_id, session_id)
+                from .common import read_json
+                original = read_json(report_path, {})
+                original['efficiency_review'] = {
+                    'evidence_count': assessment['verified_evidence_count'],
+                    'max_wait_seconds': assessment['max_wait_seconds'],
+                    'mcp_calls_observed': assessment['mcp_calls_observed'],
+                    'repetition_alerts': assessment['repetition_alerts'],
+                    'intervention_counts': assessment['interventions'],
+                    'cost_usd_operator_reported': assessment['cost_usd_operator_reported'],
+                    'review_reasons': assessment['review_reasons'],
+                    'native_client_calls_observed': False,
+                }
+                atomic_json(report_path, original)
+                final['efficiency_review_saved'] = True
+            except (OSError, ValueError, KeyError, TimeoutError):
+                final['efficiency_review_saved'] = False
         except (OSError, ValueError):
             final['report_saved'] = False
         return final

@@ -11,11 +11,86 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import threading
+import time
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from harness.efficiency import artifacts
+from harness.efficiency import artifacts, guard
 
+
+# CLI forwarding is intentionally limited to options that cannot disable the
+# client's approval or sandbox controls. The launcher owns the session scope.
+# None indicates a standalone flag; tuples enumerate allowed values; "text"
+# means a non-empty, non-option argument validated further by the client.
+SAFE_CLIENT_FLAGS = {
+    'codex': {
+        '--model': 'text', '-m': 'text',
+        '--no-alt-screen': None,
+        '--no-daemon': None,
+        '--strict-config': None,
+        '--search': None,
+        '--sandbox': ('read-only', 'workspace-write'),
+        '--ask-for-approval': ('on-request',),
+    },
+    'claude': {
+        '--model': 'text',
+        '--effort': ('low', 'medium', 'high'),
+        '--verbose': None,
+        '--no-session-persistence': None,
+        '--permission-mode': ('default', 'plan'),
+    },
+}
+
+
+def split_cli_args(argv: list[str]) -> tuple[list[str], list[str]]:
+    """Use `--` to separate Oliva's options from native client options."""
+    if '--' not in argv:
+        return argv, []
+    index = argv.index('--')
+    return argv[:index], argv[index + 1:]
+
+
+def safe_client_args(client: str, extras: list[str]) -> list[str]:
+    """Validate opt-in client CLI options; never invoke a shell."""
+    allowed = SAFE_CLIENT_FLAGS[client]
+    result: list[str] = []
+    i = 0
+    while i < len(extras):
+        token = extras[i]
+        flag, equals, attached = token.partition('=')
+        if flag not in allowed:
+            raise ValueError(
+                f'Client option {flag!r} is not permitted by Oliva. '
+                'The wrapper does not forward approval/sandbox bypass flags.'
+            )
+        spec = allowed[flag]
+        if spec is None:
+            if equals:
+                raise ValueError(f'Option {flag} does not accept a value')
+            result.append(token)
+        else:
+            if equals:
+                value = attached
+            else:
+                i += 1
+                if i >= len(extras):
+                    raise ValueError(f'Missing value for {flag}')
+                value = extras[i]
+            if not value or value.startswith('-') or '\x00' in value:
+                raise ValueError(f'Invalid value for {flag}')
+            if isinstance(spec, tuple) and value not in spec:
+                raise ValueError(f'Unsupported value for {flag}: {value!r}')
+            result.extend([flag, value])
+        i += 1
+    return result
+
+
+def client_command(client: str, profile: str | None, extras: list[str]) -> list[str]:
+    result = [client]
+    if profile:
+        result.extend(['--profile', profile])
+    return result + safe_client_args(client, extras)
 
 
 def report_local_session(repo: Path, case_id: str, session_id: str) -> None:
@@ -35,33 +110,81 @@ def report_local_session(repo: Path, case_id: str, session_id: str) -> None:
         print(f'Oliva workspace status unavailable: {error}', file=sys.stderr)
 
 
-def main() -> int:
+def _soft_watch(repo: Path, case_id: str, session_id: str, stop: threading.Event) -> None:
+    """Advisory only: cannot inspect or terminate Codex-native subprocesses."""
+    last_warning = 0.0
+    while not stop.wait(60):
+        try:
+            status = guard.review(repo, case_id, session_id)
+        except (OSError, ValueError, TimeoutError, KeyError):
+            continue
+        if 'no_verified_progress_wall_clock' in status['review_reasons']:
+            now = time.monotonic()
+            if now - last_warning >= 15 * 60:
+                print('[Oliva guard] 15+ minutes without a verified new evidence ID '
+                      '(wall clock only). Review progress and pending client prompts; '
+                      'native commands are not interrupted.', file=sys.stderr, flush=True)
+                last_warning = now
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', required=True, dest='case_id')
     parser.add_argument('--client', choices=['codex', 'claude'], default='codex')
     parser.add_argument('--session', dest='session_id')
     parser.add_argument('--profile', help='Client profile; currently used by Codex')
-    args = parser.parse_args()
+    parser.add_argument('--setup-reviewed', action='store_true',
+                        help='Operator has read the lab introduction and supplied prerequisites')
+    parser.add_argument('--interface-preference', choices=['cli', 'gui', 'unknown'], default='cli')
+    parser.epilog = (
+        'Additional safe client flags go after --, for example: '
+        '-- --model MODEL --no-alt-screen. Options that bypass approvals '
+        'or sandboxing are not forwarded.'
+    )
+    oliva_args, client_extras = split_cli_args(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(oliva_args)
+    try:
+        client_argv = client_command(args.client, args.profile, client_extras)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.client != 'codex' and args.profile:
         parser.error('--profile is only available for codex')
     session = args.session_id or 'run-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     state = artifacts.prepare(ROOT, args.case_id, session)
+    guard.initialize(ROOT, args.case_id, session, setup_reviewed=args.setup_reviewed,
+                     interface=args.interface_preference)
+    preflight = guard.review(ROOT, args.case_id, session)
     env = os.environ.copy()
     env.update({'TMPDIR': state['workspace'], 'TMP': state['workspace'],
                 'TEMP': state['workspace'], 'OLIVA_CASE_ID': args.case_id,
                 'OLIVA_SESSION_ID': session, 'OLIVA_WORKSPACE': state['workspace']})
-    argv = [args.client]
-    if args.profile:
-        argv += ['--profile', args.profile]
     print(f'Oliva session: {session} | workspace: {state["workspace"]}', flush=True)
     print('At task completion the agent should call oliva_artifact(action=finalize).', flush=True)
+    print('Oliva preflight: scope=' + preflight['scope']['status'] +
+          ' | lab setup reviewed=' + str(preflight['setup_reviewed']) +
+          ' | interface=' + preflight['interface_preference'], flush=True)
+    if preflight['review_reasons']:
+        print('Before target activity, review: ' + ', '.join(preflight['review_reasons']), flush=True)
+    stop_watch = threading.Event()
+    monitor = threading.Thread(target=_soft_watch, args=(ROOT, args.case_id, session, stop_watch),
+                               name='oliva-review', daemon=True)
+    monitor.start()
     try:
-        return subprocess.call(argv, cwd=ROOT, env=env)
+        return subprocess.call(client_argv, cwd=ROOT, env=env)
     except FileNotFoundError:
         print(f'Missing executable: {args.client}', file=sys.stderr)
         return 127
     finally:
+        stop_watch.set()
+        monitor.join(timeout=2)
         report_local_session(ROOT, args.case_id, session)
+        try:
+            review = guard.review(ROOT, args.case_id, session)
+            print('Oliva session review: ' + ', '.join(review['review_reasons'])
+                  if review['review_reasons'] else 'Oliva session review: no current flags',
+                  file=sys.stderr)
+        except (OSError, ValueError, KeyError, TimeoutError):
+            pass
     # Never finalize on Ctrl-C/crash/normal process exit: explicit task-end
     # verification is required. Scratch remains intact for resumption.
 

@@ -67,6 +67,7 @@ class CodexAdapterTests(unittest.TestCase):
         self.assertEqual(server["tools"]["lab_scope"]["approval_mode"], "auto")
         self.assertEqual(server["tools"]["lab_program_activate"]["approval_mode"], "auto")
         self.assertIn(Path(server["command"]).stem, {"python", "python3"})
+        self.assertTrue({'OLIVA_CASE_ID', 'OLIVA_SESSION_ID', 'OLIVA_WORKSPACE'} <= set(server['env_vars']))
         absolute = tomllib.loads(configured)["mcp_servers"]["oliva_lab"]
         self.assertEqual(absolute["args"], [str(ROOT / "codex_lab_mcp.py")])
         self.assertEqual(absolute["cwd"], str(ROOT))

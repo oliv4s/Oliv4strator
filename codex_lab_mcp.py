@@ -25,6 +25,7 @@ from harness.efficiency import artifacts as oliva_artifacts_v5
 from harness.efficiency import research as oliva_research_v52
 from harness.efficiency import output_manager as oliva_output_v52
 from harness.efficiency import approvals as oliva_approvals_v52
+from harness.efficiency import guard as oliva_guard_v53
 
 
 def schema(properties: dict[str, dict] | None = None, required: list[str] | None = None) -> dict:
@@ -66,6 +67,11 @@ TOOLS = [
           "start_line": I, "max_lines": I}, ["file"], read_only=True),
     tool("oliva_diagnostics", "Aggregate anonymized hook denial categories. Native Codex permission prompts are not observable here.",
          read_only=True),
+    tool("oliva_guard", "Session preflight and progress review. Evidence IDs are verified; budget is operator-entered via CLI, not token billing. No target traffic.",
+         {"action": {"type": "string", "enum": ["status", "progress", "note"]},
+          "case_id": S, "session_id": S, "evidence_id": S,
+          "kind": {"type": "string", "enum": ["wait", "repeated_result"]}, "seconds": I},
+         ["action"]),
     tool("oliva_checkpoint", "Read or save compact case checkpoint references; not authorization.",
          {"action": {"type": "string", "enum": ["load", "save"]},
           "case_id": {"type": "string"}, "payload": {"type": "object"},
@@ -245,6 +251,27 @@ def call(name: str, arguments: object) -> dict:
                 mode=arguments.get("mode", "summary"),
                 start_line=arguments.get("start_line", 1),
                 max_lines=arguments.get("max_lines", 30))
+        elif canonical == "oliva_guard":
+            repo = Path(__file__).resolve().parent
+            case_id = arguments.get('case_id') or os.environ.get('OLIVA_CASE_ID')
+            session_id = arguments.get('session_id') or os.environ.get('OLIVA_SESSION_ID')
+            if not case_id or not session_id:
+                raise ValueError('explicit case_id and session_id required when MCP lacks launcher environment')
+            if os.environ.get('OLIVA_CASE_ID') and case_id != os.environ['OLIVA_CASE_ID']:
+                raise ValueError('case_id must match active launcher')
+            if os.environ.get('OLIVA_SESSION_ID') and session_id != os.environ['OLIVA_SESSION_ID']:
+                raise ValueError('session_id must match active launcher')
+            action = arguments['action']
+            if action == 'status':
+                data = oliva_guard_v53.review(repo, case_id, session_id)
+            elif action == 'progress':
+                data = oliva_guard_v53.verified_progress(repo, case_id, session_id,
+                                                        arguments['evidence_id'])
+            elif action == 'note':
+                data = oliva_guard_v53.note(repo, case_id, session_id,
+                                             arguments['kind'], seconds=arguments.get('seconds', 0))
+            else:
+                raise ValueError('invalid guard action')
         elif canonical == "oliva_diagnostics":
             data = oliva_approvals_v52.summary(Path(__file__).resolve().parent)
         elif name == "oliva_context":
@@ -273,6 +300,17 @@ def call(name: str, arguments: object) -> dict:
                 arguments.get("note", ""))
         else:
             data = lab_bridge.dispatch({"operation": operation, **arguments})
+        try:
+            # Native client tools are not visible through this stdio MCP. Only
+            # instrument when launcher context is actually propagated.
+            repo = Path(__file__).resolve().parent
+            local_case, local_session = os.environ.get('OLIVA_CASE_ID'), os.environ.get('OLIVA_SESSION_ID')
+            if local_case and local_session:
+                if canonical == 'lab_evidence' and isinstance(data, dict) and data.get('evidence_id') and data.get('target_id') == local_case:
+                    oliva_guard_v53.verified_progress(repo, local_case, local_session, data['evidence_id'])
+                oliva_guard_v53.note_mcp(repo, local_case, local_session, canonical, arguments, data)
+        except (OSError, ValueError, KeyError, TimeoutError, TypeError):
+            pass
         try:
             oliva_watch_v2.record(Path(__file__).resolve().parent, canonical, arguments, data)
         except (OSError, ValueError, TypeError):
@@ -305,6 +343,8 @@ def response(request: dict[str, Any]) -> dict | None:
                 "Use oliva_research for public NVD and GitHub reference metadata; it is distinct from target scope. "
                 "Do not expand target scope for reference sites or download/execute third-party code without review. "
                 "Use oliva_output for bounded results already saved in the managed workspace. "
+                "Check oliva_guard session preflight and evidence progress; review rather than retry after repeated identical results or long waits. "
+                "Prefer equivalent, non-interactive CLI for reliability; use GUI only when necessary. "
                 "Client permission prompts remain authoritative."
             )}}
     if method == "ping":
