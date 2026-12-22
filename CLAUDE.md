@@ -6,3 +6,10 @@ Usa el MCP `oliva_lab` del proyecto y las skills de `.claude/skills/`. Consulta 
 
 
 Para el itinerario OSAI, usa `harness/profiles/osai.md` y activa únicamente las skills correspondientes al ejercicio. No publiques PDFs, soluciones ni datos privados del curso.
+
+
+## OSAI goal-driven operation
+- Parse exercise questions into `oliva_goals` entries and update them only with evidence from the same case/session.
+- Make routine tool and workflow choices autonomously within the recorded scope. Do not ask preference questions when the goal is clear.
+- Never inherit a repository-global or prior-session scope. Stop on identity mismatch or missing authorization; do not silently widen scope or budgets.
+- Prefer equivalent CLI observations; preserve uncertainty and distinguish HTTP authentication responses from backend functionality.

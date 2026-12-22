@@ -67,3 +67,11 @@ On long tasks, save/resume only compact evidence-ID state with `oliva_checkpoint
 ## OSAI learning profile
 
 For OSAI/AI-300 educational work, read `harness/profiles/osai.md` only when relevant. Reuse existing AI security skills and load the two OSAI-specific skills on demand. The `osai/` tree holds original methods and synthetic assessments; never treat exercise descriptions as authorization to interact with third-party AI services. Keep course PDFs, answers and lab details out of Git. Schema checks alone do not establish that an AI-model assessment was correct.
+
+
+## Goal-driven OSAI operation
+- Interpret the user's stated exercise objectives into a small, explicit per-session goal ledger; do not ask the operator to choose routine tools, ordering, CLI vs GUI, or ordinary read-only analysis steps when the objective and scope are clear.
+- Ask only for an essential missing fact or an authorization that is genuinely outside the recorded policy. Never infer permission to expand targets, ports, request volume, rate, credentials, or action class.
+- Prefer CLI when it provides an equivalent, reliable, permitted observation. Use GUI only when the application behavior cannot be observed equivalently through an authorized interface.
+- Keep each objective pending until a concrete evidence event in the same case supports it. A response code or configuration declaration must not be overstated as backend functionality or a vulnerability.
+- If progress stalls, checkpoint, summarize the remaining uncertainty and select another already-permitted information source; do not loop or silently expand scope.

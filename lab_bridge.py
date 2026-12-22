@@ -32,6 +32,7 @@ import program_discovery
 import program_findings
 import program_policy
 import scope_target
+import session_scope
 
 
 ROOT = Path(__file__).resolve().parent
@@ -47,7 +48,8 @@ TEXT_EXTENSIONS = {".txt", ".log", ".json", ".jsonl", ".html", ".htm", ".js", ".
 
 
 def scope() -> dict:
-    return json.loads(SCOPE.read_text(encoding="utf-8"))
+    """Read the launcher-bound scope; never inherit the global scope in a session."""
+    return session_scope.read(ROOT)
 
 
 def target() -> str:
@@ -440,7 +442,7 @@ def set_scope(request: dict) -> dict:
                  "authorization_note": note,
                  "allowed_hosts": allowed_hosts,
                  "external_allowlist": external_allowlist}
-    casebook.atomic_json(SCOPE, new_scope)
+    session_scope.write(ROOT, new_scope)
     if prior_id != identifier:
         RUNS.mkdir(exist_ok=True)
         casebook.atomic_json(RUNS / "services.json", inventory)
@@ -560,7 +562,7 @@ def activate_program(request: dict) -> dict:
                  "authorization_note": note}
     if selected_profile == "BB-Code":
         new_scope.update({"repository_url": repository_url, "checkout_path": checkout_path})
-    casebook.atomic_json(SCOPE, new_scope)
+    session_scope.write(ROOT, new_scope)
     identifier = scope_target.active_case_id(new_scope)
     if prior_id != identifier:
         RUNS.mkdir(exist_ok=True)

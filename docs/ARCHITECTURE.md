@@ -131,3 +131,7 @@ OSAI instructions and tests remain independent of the LAB scope and guard. Acqui
 - `scripts/oliva_osai_review.py`: salida **compacta por defecto**; `--output` conserva la matriz completa en un archivo nuevo.
 - **No** hay tráfico de red, enumeración de endpoints ni ejecución de comandos en estos componentes. El presupuesto se **audita a posteriori**, pero no detiene los comandos internos de Codex/Claude.
 - Los ejemplos sintéticos no contienen rutas de los laboratorios del curso, credenciales ni respuestas de los ejercicios. Los registros reales se mantienen fuera de Git.
+
+
+## Session-bound OSAI state (v0.4)
+When `oliva_run.py` supplies `OLIVA_CASE_ID` and `OLIVA_SESSION_ID`, the bridge and hook read/write `cases/<case>/sessions/<session>/scope.json`. They do not fall back to the repository-global `scope.json`. A launcher IP is used only as the exact case target selector and the session still requires the operator's lab setup/rules review before activity. The `oliva_goals` ledger is stored beside the session scope and marks an objective verified only when it references an evidence event in the same case. These records track state; they do not execute actions or grant authorization.

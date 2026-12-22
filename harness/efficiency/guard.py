@@ -16,6 +16,8 @@ import hashlib
 
 import casebook
 import focus_state
+import session_scope
+import scope_target
 from .common import atomic_json, safe_id, utc_now
 
 WAIT_WARN_SECONDS = 90
@@ -98,8 +100,14 @@ def initialize(repo: Path, case_id: str, session_id: str,
         return data
 
 
-def scope_status(repo: Path, case_id: str) -> dict:
-    active = focus_state.active_id(Path(repo))
+def scope_status(repo: Path, case_id: str, session_id: str | None = None) -> dict:
+    if session_id:
+        try:
+            active = scope_target.active_case_id(session_scope.read_for(Path(repo), case_id, session_id))
+        except (OSError, ValueError):
+            active = None
+    else:
+        active = focus_state.active_id(Path(repo))
     if case_id.startswith(('code-', 'web-', 'program-')):
         return {'status': 'not_applicable', 'active_case': active}
     if active is None:
@@ -118,7 +126,7 @@ def review(repo: Path, case_id: str, session_id: str, *, now: datetime | None = 
     flags = []
     if not state['setup_reviewed']:
         flags.append('review_operator_provided_lab_setup_notes')
-    scope = scope_status(repo, case_id)
+    scope = scope_status(repo, case_id, session_id)
     if scope['status'] in {'mismatch', 'not_configured'}:
         flags.append('verify_target_scope_before_network_activity')
     if state.get('max_wait_seconds', 0) >= WAIT_WARN_SECONDS:

@@ -17,6 +17,7 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from harness.efficiency import artifacts, guard
+import session_scope
 
 
 # CLI forwarding is intentionally limited to options that cannot disable the
@@ -151,6 +152,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error('--profile is only available for codex')
     session = args.session_id or 'run-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     state = artifacts.prepare(ROOT, args.case_id, session)
+    scope_state = session_scope.initialize(ROOT, args.case_id, session)
     guard.initialize(ROOT, args.case_id, session, setup_reviewed=args.setup_reviewed,
                      interface=args.interface_preference)
     preflight = guard.review(ROOT, args.case_id, session)
@@ -160,6 +162,8 @@ def main(argv: list[str] | None = None) -> int:
                 'OLIVA_SESSION_ID': session, 'OLIVA_WORKSPACE': state['workspace']})
     print(f'Oliva session: {session} | workspace: {state["workspace"]}', flush=True)
     print('At task completion the agent should call oliva_artifact(action=finalize).', flush=True)
+    print('Oliva session scope: ' + ('initialized' if scope_state.get('created') else 'reused') +
+          ' | target=' + str(scope_state.get('scope', {}).get('target_ip') or scope_state.get('scope', {}).get('target_url') or 'not configured'), flush=True)
     print('Oliva preflight: scope=' + preflight['scope']['status'] +
           ' | lab setup reviewed=' + str(preflight['setup_reviewed']) +
           ' | interface=' + preflight['interface_preference'], flush=True)

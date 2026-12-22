@@ -10,6 +10,7 @@ import sys
 
 import casebook
 import scope_target
+import session_scope
 
 
 AVENUES = {
@@ -35,7 +36,7 @@ def stamp(value: datetime) -> str:
 
 def active_id(root: Path) -> str | None:
     try:
-        data = json.loads((root / "scope.json").read_text(encoding="utf-8"))
+        data = session_scope.read(root)
         return scope_target.active_case_id(data)
     except (OSError, ValueError, TypeError):
         return None

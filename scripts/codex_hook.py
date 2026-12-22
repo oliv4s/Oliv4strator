@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import casebook
 from harness.efficiency import approvals as hook_approvals
 import focus_state
+import session_scope
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,7 +36,7 @@ def denied(reason: str) -> dict:
 
 def current_scope() -> dict:
     try:
-        return json.loads((ROOT / "scope.json").read_text(encoding="utf-8"))
+        return session_scope.read(ROOT)
     except (OSError, ValueError):
         return {}
 

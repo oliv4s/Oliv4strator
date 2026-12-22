@@ -206,3 +206,10 @@ Codex may not inherit `$OLIVA_CASE_ID`/`$OLIVA_SESSION_ID` by default.
 After upgrading, run `python3 scripts/configure_codex.py` and restart the
 client. The project MCP config now uses Codex's `env_vars` whitelist for
 these non-secret IDs; if a custom list already exists, merge it yourself.
+
+
+## OSAI v0.4 session state
+- `session_scope.py` stores the active target in `cases/<case>/sessions/<session>/scope.json` when the launcher identity is present. It never falls back to repository-global `scope.json` in a managed session.
+- `goals.py` stores exercise objectives per case/session and permits `verified` only when an evidence event exists in that case.
+- `oliva_goals` is a bookkeeping MCP tool only; it does not select or execute target actions.
+- These controls isolate state and verify references. They do not observe or enforce all native Codex/Claude commands, browser traffic, or client approvals.

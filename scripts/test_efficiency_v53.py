@@ -28,10 +28,10 @@ class GuardTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_preflight_catches_old_scope(self):
+    def test_preflight_ignores_repository_global_scope_for_new_session(self):
         (self.repo / 'scope.json').write_text(json.dumps({'target_ip':'192.0.2.91'}))
         flags = guard.review(self.repo, self.case, self.session)
-        self.assertEqual(flags['scope']['status'], 'mismatch')
+        self.assertEqual(flags['scope']['status'], 'not_configured')
         self.assertIn('verify_target_scope_before_network_activity', flags['review_reasons'])
         self.assertIn('review_operator_provided_lab_setup_notes', flags['review_reasons'])
 

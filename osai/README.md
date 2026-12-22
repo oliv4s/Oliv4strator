@@ -34,3 +34,10 @@ Continue module 2 only as the operator supplies more sections. Keep original tra
 
 `python3 scripts/oliva_osai_review.py --input PRIVATE_CAPTURE.json --case CASE_ID --session SESSION_ID`
 reviews **already-recorded** HTTP observations and flags repeated results, mixed sessions, budget overruns and ambiguous status codes. See `evaluations/module-02/README.md` for original synthetic examples and the local JSON schema. The CLI is offline and does not enforce live Codex/Claude limits.
+
+## Session-bound objectives (v0.4)
+Use `oliva_goals` to register each requested exercise objective, list its status, and mark it verified only when a real evidence event exists in the same case. The ledger lives under `cases/<case_id>/sessions/<session_id>/goals.json`; it is private runtime state and must not be committed.
+
+Managed OSAI sessions also use a session-specific scope file at `cases/<case_id>/sessions/<session_id>/scope.json`. The launcher never falls back to repository-global `scope.json` for a managed session. A target IP supplied through `oliva_run --case` initializes that exact target identity, but the operator must still review the lab rules and setup before activity. This isolates state; it does not replace native client permissions or guarantee interception of arbitrary commands.
+
+OSAI autonomy means resolving routine analysis and workflow choices without asking the operator for preferences. It does not mean changing scope, expanding authorization, or bypassing approval controls.

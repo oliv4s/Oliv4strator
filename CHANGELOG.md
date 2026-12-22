@@ -88,3 +88,9 @@
 - Expediente de intentos, comprobación de listeners, hipótesis y revisión metodológica.
 - Perfil bug bounty con PoC mínima y borrador reproducible para revisión manual.
 - Datos de pruebas y perfiles reales excluidos de Git mediante `.gitignore`.
+
+
+## OSAI v0.4 (unreleased)
+- Added launcher-bound, per-session scope storage; sessions no longer fall back to repository-global scope.
+- Added an evidence-linked per-session objective ledger exposed as `oliva_goals`.
+- Clarified goal-driven autonomy: routine technical choices are resolved by the agent; authorization changes remain explicit.

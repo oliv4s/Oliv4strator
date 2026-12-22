@@ -26,6 +26,7 @@ from harness.efficiency import research as oliva_research_v52
 from harness.efficiency import output_manager as oliva_output_v52
 from harness.efficiency import approvals as oliva_approvals_v52
 from harness.efficiency import guard as oliva_guard_v53
+from harness.efficiency import goals as oliva_goals_v04
 
 
 def schema(properties: dict[str, dict] | None = None, required: list[str] | None = None) -> dict:
@@ -67,6 +68,11 @@ TOOLS = [
           "start_line": I, "max_lines": I}, ["file"], read_only=True),
     tool("oliva_diagnostics", "Aggregate anonymized hook denial categories. Native Codex permission prompts are not observable here.",
          read_only=True),
+    tool("oliva_goals", "Track exercise objectives per case and session. Verification requires an evidence ID already recorded in that case; this tool does not execute actions.",
+         {"action": {"type": "string", "enum": ["list", "add", "update"]},
+          "case_id": S, "session_id": S, "goal_id": S, "description": S,
+          "expected_evidence": S, "status": {"type": "string", "enum": ["pending", "in_progress", "verified", "blocked"]},
+          "evidence_id": S, "note": S}, ["action"]),
     tool("oliva_guard", "Session preflight and progress review. Evidence IDs are verified; budget is operator-entered via CLI, not token billing. No target traffic.",
          {"action": {"type": "string", "enum": ["status", "progress", "note"]},
           "case_id": S, "session_id": S, "evidence_id": S,
@@ -251,6 +257,17 @@ def call(name: str, arguments: object) -> dict:
                 mode=arguments.get("mode", "summary"),
                 start_line=arguments.get("start_line", 1),
                 max_lines=arguments.get("max_lines", 30))
+        elif canonical == "oliva_goals":
+            repo = Path(__file__).resolve().parent
+            case_id = arguments.get("case_id") or os.environ.get("OLIVA_CASE_ID")
+            session_id = arguments.get("session_id") or os.environ.get("OLIVA_SESSION_ID")
+            if not case_id or not session_id:
+                raise ValueError("oliva_goals requires launcher case/session identity")
+            if os.environ.get("OLIVA_CASE_ID") and case_id != os.environ["OLIVA_CASE_ID"]:
+                raise ValueError("case_id must match active launcher")
+            if os.environ.get("OLIVA_SESSION_ID") and session_id != os.environ["OLIVA_SESSION_ID"]:
+                raise ValueError("session_id must match active launcher")
+            data = oliva_goals_v04.operate(repo, case_id, session_id, arguments)
         elif canonical == "oliva_guard":
             repo = Path(__file__).resolve().parent
             case_id = arguments.get('case_id') or os.environ.get('OLIVA_CASE_ID')
@@ -331,7 +348,9 @@ def response(request: dict[str, Any]) -> dict | None:
             "protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": False}},
             "serverInfo": {"name": "oliv4strator-lab", "version": "0.1.0"},
             "instructions": (
-                "Solo opera el destino o programa indicado por el usuario y registrado en scope.json. "
+                "Use the session-bound scope created by oliva_run; never inherit repository-global scope. "
+                "Use oliva_goals to track each requested objective and verify completion only with case evidence. "
+                "Resolve routine technical choices autonomously within the recorded scope; ask only for missing essential authorization or an out-of-policy action. "
                 "Consulta lab_status.profile: LAB, BB-Web o BB-Code. "
                 "En BB-Web usa la política del programa para todo el tráfico, incluso con herramientas nativas. "
                 "En BB-Code verifica repositorio y versión; prueba el código localmente con controles. "
