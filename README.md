@@ -77,7 +77,7 @@ Más información: [arquitectura](docs/ARCHITECTURE.md), [mantenimiento](docs/MA
 
 ## OSAI / AI-300
 
-La especialización educativa OSAI usa el mismo core, con perfil, skills y evaluación offline por sección. Empieza por [OSAI](osai/README.md). El reconocimiento de AI del módulo 2 puede analizar capturas locales con `python3 scripts/oliva_osai_recon.py --input LOCAL_DIR`; no ejecuta escaneos ni acceso de red. Las observaciones HTTP grabadas pueden auditarse con `scripts/oliva_osai_review.py` (sin red, con salida compacta). Los PDFs, soluciones y resultados privados **no se suben a Git**.
+La especialización educativa OSAI usa el mismo core, con perfil, skills y evaluación offline por sección. Empieza por [OSAI](osai/README.md). El reconocimiento de AI del módulo 2 puede analizar capturas locales con `python3 scripts/oliva_osai_recon.py --input LOCAL_DIR`; no ejecuta escaneos ni acceso de red. Las observaciones HTTP grabadas pueden auditarse con `scripts/oliva_osai_review.py` (sin red, con salida compacta). Para 2.3.3 y 2.4.1 hay revisores offline de metadatos RAG y telemetría SIEM (`oliva_osai_rag_review.py` y `oliva_osai_siem_review.py`); el análisis SIEM es defensivo y no implementa evasión de detección. Los PDFs, soluciones y resultados privados **no se suben a Git**.
 
 
 ### OSAI session behavior

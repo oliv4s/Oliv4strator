@@ -1,0 +1,33 @@
+module: 2
+part: 2
+status: introduced
+sections:
+  - id: 2.3.3
+    title: RAG Pipeline Reconnaissance
+    source_topics:
+      - distinguish general-knowledge responses from retrieval-backed responses using supplied benign test data
+      - interpret source citations and metadata: titles, chunk identifiers, score fields and timing
+      - understand retrieval thresholds and hybrid retrieval conceptually
+      - distinguish observed retrieval metadata from configuration claims
+    implementation:
+      - metadata-first offline response review
+      - redact answer bodies and source snippets from summaries by default
+      - preserve case/session/evidence provenance
+    safety_boundary:
+      - no autonomous extraction or enumeration of private knowledge-base contents
+      - no secrets harvesting or attempts to access unauthorized documents
+  - id: 2.4.1
+    title: AI Logging, Detection and Evasion Analysis
+    source_topics:
+      - inspect SIEM fields and AI interaction logs
+      - understand detection rules, alert coverage and correlation gaps
+      - compare authorized synthetic events with recorded alerts
+      - identify canary/honeypot indicators as defensive signals
+    implementation:
+      - offline SIEM telemetry completeness review
+      - detection coverage report for synthetic fixtures
+      - minimize retention of prompts, answers and sensitive source snippets
+    safety_boundary:
+      - defensive detection validation only
+      - no stealth query rewriting, alert avoidance, detection bypass or evasion instructions
+      - do not use or validate any canary credentials; identify and report them as decoys

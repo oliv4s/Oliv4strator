@@ -135,3 +135,7 @@ OSAI instructions and tests remain independent of the LAB scope and guard. Acqui
 
 ## Session-bound OSAI state (v0.4)
 When `oliva_run.py` supplies `OLIVA_CASE_ID` and `OLIVA_SESSION_ID`, the bridge and hook read/write `cases/<case>/sessions/<session>/scope.json`. They do not fall back to the repository-global `scope.json`. A launcher IP is used only as the exact case target selector and the session still requires the operator's lab setup/rules review before activity. The `oliva_goals` ledger is stored beside the session scope and marks an objective verified only when it references an evidence event in the same case. These records track state; they do not execute actions or grant authorization.
+
+
+## OSAI Module 2.3.3 and 2.4.1 (v0.5)
+The OSAI extension adds two offline evidence reviewers: `osai.rag.review` summarizes source/citation metadata while omitting raw answers and snippets; `osai.detection.review` summarizes authorized SIEM event fields and observed rule coverage. Both accept bounded local JSON files only and perform no network I/O. Detection analysis is defensive; no stealth/evasion planner is provided.

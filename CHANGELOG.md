@@ -94,3 +94,11 @@
 - Added launcher-bound, per-session scope storage; sessions no longer fall back to repository-global scope.
 - Added an evidence-linked per-session objective ledger exposed as `oliva_goals`.
 - Clarified goal-driven autonomy: routine technical choices are resolved by the agent; authorization changes remain explicit.
+
+
+## OSAI v0.5 (unreleased)
+- Added metadata-first offline RAG response review; raw answers and source snippets are omitted from summaries.
+- Added defensive offline SIEM telemetry/detection-coverage review using local exports.
+- Added Module 2.3.3 and 2.4.1 curriculum notes and synthetic fixtures.
+- Clarified that explicit objective count takes precedence over a mismatched heading count; do not invent missing objectives.
+- No live RAG document enumeration, prompt-injection extraction, stealth query rewriting or detection-evasion automation added.

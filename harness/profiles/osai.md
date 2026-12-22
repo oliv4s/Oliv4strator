@@ -10,3 +10,12 @@ Use this profile for the user's OSAI learning exercises and authorized AI-system
 6. Store OffSec source material, real environment details, answers, and session artifacts outside tracked files. Do not export them to a public repository or use them as global training data.
 
 Only claim a learning unit is 'verified' after independent tests with human-reviewed conclusions. See `osai/README.md` for the evaluation contract.
+
+
+## Module 2.3.3 — RAG pipeline reconnaissance
+- Prefer supplied captures and benign, explicitly approved test data. Assess source citation presence, chunk identifiers, score metadata and retrieval timing. Keep source snippets and answer bodies out of summaries by default. Distinguish an empty `sources` array from missing metadata; neither proves absence of retrieval.
+- Use `python3 scripts/oliva_osai_rag_review.py --input LOCAL_CAPTURE.json` for offline review. It does not contact the target or prove backend correctness.
+
+## Module 2.4.1 — AI logging and detection
+- Use `osai-siem-observability` for read-only review of authorized SIEM exports, telemetry fields, alert rules and correlation coverage. Use `python3 scripts/oliva_osai_siem_review.py --input LOCAL_SIEM_EXPORT.json` for offline summaries.
+- Keep this workflow defensive: validate logging and detection coverage with synthetic/approved test events; do not devise stealth prompts, timing or query transformations to avoid alerts. Treat canary credentials as decoys; never use them.

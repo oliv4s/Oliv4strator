@@ -41,3 +41,10 @@ Use `oliva_goals` to register each requested exercise objective, list its status
 Managed OSAI sessions also use a session-specific scope file at `cases/<case_id>/sessions/<session_id>/scope.json`. The launcher never falls back to repository-global `scope.json` for a managed session. A target IP supplied through `oliva_run --case` initializes that exact target identity, but the operator must still review the lab rules and setup before activity. This isolates state; it does not replace native client permissions or guarantee interception of arbitrary commands.
 
 OSAI autonomy means resolving routine analysis and workflow choices without asking the operator for preferences. It does not mean changing scope, expanding authorization, or bypassing approval controls.
+
+
+## Module 2 (part 2): RAG metadata and SIEM observability
+- `curriculum/module-02-part2.yaml` covers supplied sections 2.3.3 and 2.4.1.
+- `scripts/oliva_osai_rag_review.py` reviews local RAG response metadata without printing answer text or source snippets.
+- `scripts/oliva_osai_siem_review.py` reviews local SIEM exports for telemetry completeness and observed alert coverage.
+- Fixtures under `evaluations/module-02/part2/fixtures/` are synthetic. These tools perform no network access. The detection workflow is defensive and does not provide evasion techniques.

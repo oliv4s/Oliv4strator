@@ -75,3 +75,9 @@ For OSAI/AI-300 educational work, read `harness/profiles/osai.md` only when rele
 - Prefer CLI when it provides an equivalent, reliable, permitted observation. Use GUI only when the application behavior cannot be observed equivalently through an authorized interface.
 - Keep each objective pending until a concrete evidence event in the same case supports it. A response code or configuration declaration must not be overstated as backend functionality or a vulnerability.
 - If progress stalls, checkpoint, summarize the remaining uncertainty and select another already-permitted information source; do not loop or silently expand scope.
+
+
+## OSAI Module 2 — RAG and defensive detection review
+- For RAG exercises, load `osai-rag-assessment` only when retrieval evidence is relevant. Prefer supplied captures and benign approved test data; summarize citation/source metadata and omit raw snippets or sensitive answer content by default. A populated `sources` field is retrieval evidence, not proof of authorization or backend correctness.
+- For SIEM/logging exercises, load `osai-siem-observability` and review authorized exports read-only. Assess telemetry completeness, rule coverage and correlation gaps for defensive reporting. Do not generate query rewrites, timing patterns or other instructions intended to evade detection.
+- If an exercise heading claims a different number of questions than the explicit questions supplied, count and register the explicit objectives; do not invent a missing objective or interrupt the run solely to reconcile the count. Mention the discrepancy in the final report if material.

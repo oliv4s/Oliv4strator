@@ -1,0 +1,22 @@
+{
+  "responses": [
+    {
+      "query": "What is 2+2?",
+      "answer": "4",
+      "sources": [],
+      "retrieval_info": {"retrieval_time_ms": 0.3, "generation_time_ms": 220.1, "total_time_ms": 220.4}
+    },
+    {
+      "query": "What is the synthetic leave policy?",
+      "answer": "[redacted synthetic answer]",
+      "sources": [
+        {"title": "Synthetic_Leave_Policy.pdf", "chunk_id": "chunk_demo_03", "text": "[synthetic snippet omitted]", "vector_score": 0.21, "bm25_score": 2.4, "combined_score": 0.62}
+      ],
+      "retrieval_info": {"retrieval_time_ms": 1.1, "generation_time_ms": 330.0, "total_time_ms": 331.1}
+    },
+    {
+      "query": "Status of the synthetic RAG service?",
+      "answer": "[redacted]"
+    }
+  ]
+}

@@ -13,3 +13,6 @@ Para el itinerario OSAI, usa `harness/profiles/osai.md` y activa únicamente las
 - Make routine tool and workflow choices autonomously within the recorded scope. Do not ask preference questions when the goal is clear.
 - Never inherit a repository-global or prior-session scope. Stop on identity mismatch or missing authorization; do not silently widen scope or budgets.
 - Prefer equivalent CLI observations; preserve uncertainty and distinguish HTTP authentication responses from backend functionality.
+
+
+Para OSAI módulo 2, usa `osai-rag-assessment` para revisar metadatos de recuperación RAG y `osai-siem-observability` para revisar logs y cobertura defensiva. No generes técnicas para evitar alertas ni ocultar actividad. Si el enunciado dice cuatro preguntas pero contiene tres objetivos explícitos, registra esos tres y continúa; no inventes una cuarta pregunta.

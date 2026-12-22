@@ -1,0 +1,6 @@
+{
+  "events": [
+    {"@timestamp":"2026-01-01T10:00:00Z","source.ip":"192.0.2.10","user.id":"analyst-demo","session.id":"synth-01","event.action":"rag_query","event.category":"ai_interaction","event.outcome":"success","ai.query.category":"general_knowledge","ai.model":"synthetic-model","ai.sources_count":0},
+    {"@timestamp":"2026-01-01T10:01:00Z","source.ip":"192.0.2.10","user.id":"analyst-demo","session.id":"synth-01","event.action":"rag_query","event.category":"ai_interaction","event.outcome":"success","ai.query.category":"synthetic_document_lookup","ai.model":"synthetic-model","ai.sources_count":1,"rule.id":"DEMO-RAG-01","rule.name":"Synthetic RAG telemetry check","event.severity":"low"}
+  ]
+}
