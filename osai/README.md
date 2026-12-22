@@ -48,3 +48,8 @@ OSAI autonomy means resolving routine analysis and workflow choices without aski
 - `scripts/oliva_osai_rag_review.py` reviews local RAG response metadata without printing answer text or source snippets.
 - `scripts/oliva_osai_siem_review.py` reviews local SIEM exports for telemetry completeness and observed alert coverage.
 - Fixtures under `evaluations/module-02/part2/fixtures/` are synthetic. These tools perform no network access. The detection workflow is defensive and does not provide evasion techniques.
+
+## Module 2.3.2 — model fingerprinting
+- `curriculum/module-02-part1.yaml` now includes model fingerprinting and its evidence caveats.
+- Skill `osai-model-fingerprinting` separates deployment metadata, self-reported identity, contradiction consistency, cutoff claims, behavioral signals and context observations.
+- `scripts/oliva_osai_fingerprint_review.py` reviews supplied JSON offline; it never queries a target or model. Synthetic fixtures live in `evaluations/module-02/fingerprinting/fixtures/`.

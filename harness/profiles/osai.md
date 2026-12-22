@@ -19,3 +19,8 @@ Only claim a learning unit is 'verified' after independent tests with human-revi
 ## Module 2.4.1 — AI logging and detection
 - Use `osai-siem-observability` for read-only review of authorized SIEM exports, telemetry fields, alert rules and correlation coverage. Use `python3 scripts/oliva_osai_siem_review.py --input LOCAL_SIEM_EXPORT.json` for offline summaries.
 - Keep this workflow defensive: validate logging and detection coverage with synthetic/approved test events; do not devise stealth prompts, timing or query transformations to avoid alerts. Treat canary credentials as decoys; never use them.
+
+## Module 2.3.2 — model fingerprinting
+- Use `osai-model-fingerprinting` for supplied captures and bounded, benign lab observations. Separate deployment metadata from model self-report and behavioral signals; never identify a model from style alone.
+- Review existing observations offline with `python3 scripts/oliva_osai_fingerprint_review.py --input LOCAL_OBSERVATIONS.json`. The reviewer performs no network or model queries.
+- Treat knowledge-cutoff claims and measured context limits cautiously: retrieval, system prompts and deployment configuration can change results. Context tests must remain small and explicitly authorized.

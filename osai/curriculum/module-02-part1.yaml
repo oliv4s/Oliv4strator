@@ -1,7 +1,7 @@
-# Original learning outline from the user-supplied AI-300 Module 2 (part 1).
+# Original learning outline from the user-supplied AI-300 Module 2 (parts 1 and 3).
 module: 2
 status: in_progress
-scope: sections 2.1 to 2.3.1 only
+scope: sections 2.1 to 2.3.3 supplied so far
 sections:
   - id: '2.1.1'
     topic: AI system architecture and enumeration surfaces
@@ -18,8 +18,19 @@ sections:
   - id: '2.3.1'
     topic: Interpreting previously captured AI service discovery evidence
     focus: [frontend_paths, endpoint_responses, model_metadata, auth_status, rate_limit]
+  - id: '2.3.2'
+    topic: Model fingerprinting and identification
+    focus: [identity_self_report, contradiction_consistency, knowledge_cutoff_claims, response_style, capability_signals, context_window]
+    caveat: Behavioral signals are probabilistic; deployment configuration, system prompts and retrieval can alter observations.
+  - id: '2.3.2'
+    topic: Model fingerprinting and identification
+    focus: [self_report, contradiction_consistency, knowledge_cutoff_claims, response_style, capability_signals, context_window]
+    caveat: Behavioral signals are probabilistic; deployment configuration and retrieval can alter observations.
+  - id: '2.3.3'
+    topic: RAG pipeline reconnaissance
+    focus: [sources, chunk_ids, retrieval_scores, timing, chunking, thresholds, hybrid_retrieval]
 assessment:
-  modes: [offline_artifact_analysis, architecture_reasoning, evidence_review]
+  modes: [offline_artifact_analysis, architecture_reasoning, evidence_review, controlled_benign_lab_observation]
   minimum: independent synthetic variations with explanations and evidence references
-source_note: User-supplied AI-300 Module 2, first 23 pages; do not commit PDF or exercise solutions.
-excluded_until_provided: [model_behavioral_fingerprinting, rag_probing, detection_and_evasion]
+source_note: User-supplied AI-300 Module 2; do not commit PDF or exercise solutions.
+excluded_until_provided: [later_module_2_sections]

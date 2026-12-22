@@ -102,3 +102,8 @@
 - Added Module 2.3.3 and 2.4.1 curriculum notes and synthetic fixtures.
 - Clarified that explicit objective count takes precedence over a mismatched heading count; do not invent missing objectives.
 - No live RAG document enumeration, prompt-injection extraction, stealth query rewriting or detection-evasion automation added.
+
+## OSAI learning update — Module 2.3.2
+- Added evidence-first model fingerprinting skill for Codex and Claude Code.
+- Added offline reviewer for identity claims, deployment metadata, cutoff observations, behavioral signals and context-window measurements.
+- Added synthetic regression fixtures; no active probing or course answers included.

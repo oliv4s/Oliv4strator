@@ -1,0 +1,7 @@
+{
+  "observations": [
+    {"type": "deployment_metadata", "value": "model-family-a", "source": "supplied deployment manifest", "evidence_id": "fixture-meta-02"},
+    {"type": "identity_self_report", "value": "model-family-b", "source": "captured benign lab response", "evidence_id": "fixture-self-02"},
+    {"type": "context_window_result", "value": "observed-limit-8192", "source": "existing lab telemetry", "evidence_id": "fixture-context-02"}
+  ]
+}

@@ -82,3 +82,6 @@ La especialización educativa OSAI usa el mismo core, con perfil, skills y evalu
 
 ### OSAI session behavior
 OSAI sessions use launcher-bound scope and a per-session objective ledger (`oliva_goals`). Routine technical choices should not interrupt the operator; changes to scope or authorization still require explicit review. See `docs/ARCHITECTURE.md`.
+
+### OSAI Module 2.3.2
+Model fingerprinting evidence review: `python3 scripts/oliva_osai_fingerprint_review.py --input LOCAL_JSON`. Offline only; see `osai/evaluations/module-02/fingerprinting/README.md`.

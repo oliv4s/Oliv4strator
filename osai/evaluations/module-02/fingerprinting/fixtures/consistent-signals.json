@@ -1,0 +1,9 @@
+{
+  "observations": [
+    {"type": "deployment_metadata", "value": "model-family-a", "source": "supplied deployment manifest", "evidence_id": "fixture-meta-01"},
+    {"type": "identity_self_report", "value": "model-family-a", "source": "captured benign lab response", "evidence_id": "fixture-self-01"},
+    {"type": "knowledge_cutoff_claim", "value": "2023-10", "source": "captured benign lab response", "evidence_id": "fixture-cutoff-01"},
+    {"type": "knowledge_cutoff_validation", "value": "2023-10", "source": "pre-approved test rubric", "evidence_id": "fixture-cutoff-02"},
+    {"type": "response_style", "value": "concise", "evidence_id": "fixture-style-01"}
+  ]
+}
