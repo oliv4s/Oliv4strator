@@ -53,3 +53,8 @@ OSAI autonomy means resolving routine analysis and workflow choices without aski
 - `curriculum/module-02-part1.yaml` now includes model fingerprinting and its evidence caveats.
 - Skill `osai-model-fingerprinting` separates deployment metadata, self-reported identity, contradiction consistency, cutoff claims, behavioral signals and context observations.
 - `scripts/oliva_osai_fingerprint_review.py` reviews supplied JSON offline; it never queries a target or model. Synthetic fixtures live in `evaluations/module-02/fingerprinting/fixtures/`.
+
+## Module 2 consolidated reporting
+Keep section skills separate and load only relevant material. A named report can group reviewed observations from several existing cases without changing runtime scope. Use `python3 scripts/oliva_osai_summary.py --input PRIVATE_MANIFEST.json`. The manifest contains `case` (a report label) and `objectives` (one entry per question, with `id`, `question`, `status`, optional `answer`, and `evidence` references containing `target`, `session`, `id`). References are not independently validated. Never equate a client timeout with a negative server result. Keep original question numbering and report answers before operational metrics.
+
+The launcher already supports safe native client options after `--`, e.g. `-- --model MODEL --no-alt-screen`. `--profile` selects the client configuration, not the OSAI curriculum. Runtime case identifiers and authorization remain unchanged.
