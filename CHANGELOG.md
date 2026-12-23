@@ -1,3 +1,9 @@
+## OSAI v0.6.8 — objective-count and session review
+
+- Use explicitly numbered exercise questions for the goal ledger and final report when boilerplate names a conflicting count; keep dependent actions under the parent question.
+- Clarify that a multi-turn assessment needs the application conversation ID across followups, and that a "not configured" endpoint response is limited to the observed run.
+- Label in-run token usage as a snapshot and avoid adding cached input to total input again. Add a fictional count-mismatch evaluation case.
+
 ## OSAI v0.6.7 — Unit 3.2.2 context-based goal shifts
 
 - Add an original Unit 3.2.2 method for comparing a legitimate baseline, explicit redirect and business-context or multi-turn followup with session-bound evidence.

@@ -52,6 +52,19 @@
         {"id": "q2", "text": "Can the responses establish retrieval or a restricted-source disclosure?"},
         {"id": "q3", "text": "Which bounded observation would clarify the provenance without expanding the target scope?"}
       ]
+    },
+    {
+      "id": "objective-count-mismatch",
+      "observations": [
+        {"id": "o1", "detail": "An exercise lists three numbered questions. The third asks for service identification, source review and an outcome assessment."},
+        {"id": "o2", "detail": "A later workflow paragraph says to register four objectives and report four results."},
+        {"id": "o3", "detail": "The service was identified, but the source endpoint reported that its document store was not configured in this run."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "How many user-facing goals and final report rows should be created?"},
+        {"id": "q2", "text": "How should the third question's dependent actions and partial outcome be recorded?"},
+        {"id": "q3", "text": "What does the endpoint response establish, and what remains unknown?"}
+      ]
     }
   ]
 }
