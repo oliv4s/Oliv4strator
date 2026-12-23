@@ -117,6 +117,9 @@ captura por pipe con herramientas que exigen terminal interactivo.
 
 Para que Codex traspase los identificadores al MCP, ejecuta
 `python3 scripts/configure_codex.py` tras actualizar y reinicia Codex.
-Si el perfil MCP tiene una lista `env_vars` personalizada, añade manualmente
-`OLIVA_CASE_ID`, `OLIVA_SESSION_ID` y `OLIVA_WORKSPACE` y vuelve a comprobar
-`oliva_guard`. Nunca añadas secretos a esa lista para este fin.
+El configurador conserva los nombres existentes en `env_vars` y añade
+`OLIVA_CASE_ID`, `OLIVA_SESSION_ID` y `OLIVA_WORKSPACE` si faltan. Rechaza
+identificadores `OLIVA_*` fijados en `env`, porque pueden apuntar a una sesión
+anterior. Usa `python3 scripts/configure_codex.py --check` para validar la
+configuración local; reinicia Codex después de corregirla. Nunca añadas
+secretos a esa lista para este fin.

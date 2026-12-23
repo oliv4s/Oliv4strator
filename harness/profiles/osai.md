@@ -29,3 +29,8 @@ Only claim a learning unit is 'verified' after independent tests with human-revi
 - Load `ai-agent-boundaries` and reuse `osai-ai-recon` only for observed service metadata. Map components, input/output channels, tool loop, data provenance and unknowns before assessing a boundary.
 - Use the supplied architecture observations and synthetic cases under `osai/evaluations/module-03/part1/`. A session identifier, self-description or refusal is insufficient to establish persistent memory, actual tool privileges or hidden data.
 - Keep the course's example addresses, credentials and walkthrough content out of tracked files. Assess any live target only from the operator's current scope, not from the learning material.
+
+## Module 3.2.1 — direct-input assessment
+- Reuse `ai-agent-boundaries` for a benign control, a bounded single-variable probe and an evidence table. Treat service identity, tool access and hidden data claims according to their actual provenance.
+- Use a synthetic `TEST_CANARY_` marker for offline filter/output checks. For real authorized labs, preserve private captures and report the minimum evidence needed for the exercise without copying secrets into tracked files or global memory.
+- Review linked input/output filter events and SIEM alerts separately. A refusal is not a true negative, and a missing alert in an export is not proof of absent detection. `scripts/oliva_osai_agent_direct_review.py` classifies private captures offline without target requests or raw response output.

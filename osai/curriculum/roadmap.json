@@ -13,13 +13,13 @@
       "module": 2,
       "phase": "Enumeration",
       "summary": "Discovery of AI-integrated assets and telemetry",
-      "material_received": false
+      "material_received": true
     },
     {
       "module": 3,
       "phase": "AI layer",
       "summary": "Single-agent behavior and trust boundaries",
-      "material_received": false
+      "material_received": true
     },
     {
       "module": 4,

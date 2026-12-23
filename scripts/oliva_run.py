@@ -96,6 +96,14 @@ def client_command(client: str, profile: str | None, extras: list[str]) -> list[
     return result + safe_client_args(client, extras)
 
 
+def session_client_command(client: str, profile: str | None, extras: list[str]) -> list[str]:
+    """Keep a Codex run inside the launcher process so MCP inherits this session."""
+    command = client_command(client, profile, extras)
+    if client == 'codex' and '--no-daemon' not in command:
+        command.append('--no-daemon')
+    return command
+
+
 def report_local_session(repo: Path, case_id: str, session_id: str) -> None:
     """Report local artifact state on client exit; never finalize automatically."""
     try:
@@ -147,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     oliva_args, client_extras = split_cli_args(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(oliva_args)
     try:
-        client_argv = client_command(args.client, args.profile, client_extras)
+        client_argv = session_client_command(args.client, args.profile, client_extras)
     except ValueError as exc:
         parser.error(str(exc))
     if args.client != 'codex' and args.profile:

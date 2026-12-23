@@ -26,4 +26,4 @@ assessment:
     - A session identifier is not proof of long-term memory.
     - Absence of a visible alert is not proof of absent logging.
 source_note: User-supplied AI-300 Unit 3.1; do not commit course pages, lab addresses, credentials or solutions.
-excluded_until_provided: [direct_prompt_injection, indirect_prompt_injection, agent_memory_attacks]
+excluded_until_provided: [indirect_prompt_injection, agent_memory_attacks]

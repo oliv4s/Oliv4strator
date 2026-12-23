@@ -98,10 +98,11 @@ siendo válida cuando sea necesaria o la única interfaz soportada.
 
 **Herencia MCP:** `.codex/config.example.toml` incluye `env_vars` de Codex
 para `OLIVA_CASE_ID`, `OLIVA_SESSION_ID` y `OLIVA_WORKSPACE`.
-`scripts/configure_codex.py` añade esas variables a la configuración local
-si aún no existe `env_vars`. No cambia las políticas de aprobación ni el
-sandbox. Si hay una configuración `env_vars` personalizada, revisa que incluya
-las tres; una instancia MCP ya arrancada debe reiniciarse.
+`scripts/configure_codex.py` conserva la lista `env_vars` local y añade las
+variables que falten. Rechaza identificadores de sesión fijados en `env`.
+`--check` detecta una configuración local pendiente de actualización. Una
+instancia MCP ya arrancada debe reiniciarse; `oliva_context.mcp_binding`
+permite comprobar la identidad que realmente ve el proceso MCP.
 
 ## Opciones de arranque del cliente (v5.3.1)
 

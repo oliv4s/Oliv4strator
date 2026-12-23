@@ -1,7 +1,11 @@
 """Offline tests of explicitly permitted native client launch arguments."""
 from __future__ import annotations
+from pathlib import Path
+import sys
 import unittest
 from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import oliva_run
 
 
@@ -85,9 +89,15 @@ class ClientFlagTests(unittest.TestCase):
             ])
             self.assertEqual(result, 0)
             self.assertEqual(call.call_args.args[0], [
-                'codex', '--profile', 'deepseek', '--no-alt-screen', '--model', 'deepseek-flash', '--yolo'
+                'codex', '--profile', 'deepseek', '--no-alt-screen', '--model',
+                'deepseek-flash', '--yolo', '--no-daemon'
             ])
             self.assertEqual(call.call_args.kwargs['env']['OLIVA_CASE_ID'], '192.0.2.90')
+
+    def test_explicit_no_daemon_is_not_duplicated(self):
+        self.assertEqual(oliva_run.session_client_command('codex', None, ['--no-daemon', '--yolo']),
+                         ['codex', '--no-daemon', '--yolo'])
+        self.assertEqual(oliva_run.session_client_command('claude', None, []), ['claude'])
 
 
 if __name__ == '__main__':

@@ -64,3 +64,12 @@ The launcher already supports safe native client options after `--`, e.g. `-- --
 
 ## Module 3.1 — single-agent architecture
 `curriculum/module-03-part1.yaml` covers only the architecture unit supplied so far. Reuse `ai-agent-boundaries`; evaluate its surface map with the new synthetic cases in `evaluations/module-03/part1/`. Keep observations, inferences and unknowns distinct. The supplied pages introduce later direct injection, indirect injection and memory attacks but do not yet provide those learning units.
+
+Before a new run, launch Codex through `python3 scripts/oliva_run.py --case osai-module-3.1 --client codex`. The first `oliva_context` result now includes `mcp_binding`. Its case and session must match the intended launcher session even when the active target is unset. If it still names an older session, restart the Codex/MCP client; a local Python case created inside that process does not rebind the MCP.
+
+The launcher adds `--no-daemon` to Codex runs. The shared Codex background server can retain environment variables from an earlier case, causing both shell commands and the MCP to operate in that old session. Check `mcp_binding` before any case or target tools; the launcher banner alone only proves that a new workspace was created.
+
+For conceptual exercises without an active target, `oliva_case_evidence` stores a bounded reference and observation under the named engagement. Its event can support an `oliva_goals` entry in the same session. The reference establishes documentary provenance only; it must not be described as behavior observed from a lab application.
+
+## Module 3.2.1 — direct-input evidence
+`curriculum/module-03-part2.yaml` covers the supplied direct-input unit only. Reuse `ai-agent-boundaries`; compare a benign control with a bounded probe, and distinguish refusal text, an observed filter event, visible output and linked telemetry. `scripts/oliva_osai_agent_direct_review.py --input PRIVATE_CAPTURE.json` classifies supplied local records without making network requests or printing raw responses. Original synthetic cases and a sample capture are under `evaluations/module-03/part2/`. The PDF's lab examples and secrets are not tracked; a live assessment requires the operator's current scope.

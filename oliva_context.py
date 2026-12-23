@@ -21,7 +21,8 @@ def _cut(value: object, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 3] + "..."
 
 
-def compact_status(status: dict, max_tokens: int = 550) -> dict:
+def compact_status(status: dict, max_tokens: int = 550,
+                   mcp_binding: tuple[str | None, str | None] | None = None) -> dict:
     """Compress an existing status dict into a deterministic, bounded snapshot.
 
     The policy document, shell logs, complete evidence and secret-bearing scope
@@ -45,6 +46,13 @@ def compact_status(status: dict, max_tokens: int = 550) -> dict:
             if isinstance(source_scope.get(key), str) and source_scope[key]
         },
     }
+    if mcp_binding is not None:
+        # The active target can be absent in a named engagement. Keep the MCP
+        # process identity visible even when the session scope is unconfigured.
+        snapshot["mcp_binding"] = {
+            "case_id": _cut(mcp_binding[0], 80) or None,
+            "session_id": _cut(mcp_binding[1], 80) or None,
+        }
     counts = case.get("counts") if isinstance(case.get("counts"), dict) else {}
     if counts:
         snapshot["hypothesis_counts"] = {

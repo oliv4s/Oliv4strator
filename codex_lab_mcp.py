@@ -27,6 +27,7 @@ from harness.efficiency import output_manager as oliva_output_v52
 from harness.efficiency import approvals as oliva_approvals_v52
 from harness.efficiency import guard as oliva_guard_v53
 from harness.efficiency import goals as oliva_goals_v04
+from harness.efficiency import case_evidence as oliva_case_evidence_v064
 
 
 def schema(properties: dict[str, dict] | None = None, required: list[str] | None = None) -> dict:
@@ -73,6 +74,10 @@ TOOLS = [
           "case_id": S, "session_id": S, "goal_id": S, "description": S,
           "expected_evidence": S, "status": {"type": "string", "enum": ["pending", "in_progress", "verified", "blocked"]},
           "evidence_id": S, "note": S}, ["action"]),
+    tool("oliva_case_evidence", "Record an offline source review in the active named case, without assigning it to a lab IP or contacting a target. This records provenance, not answer correctness.",
+         {"source_type": {"type": "string", "enum": ["public_reference", "provided_material", "local_artifact", "operator_report"]},
+          "reference": S, "observation": S, "limitation": S},
+         ["source_type", "reference", "observation"]),
     tool("oliva_guard", "Session preflight and progress review. Evidence IDs are verified; budget is operator-entered via CLI, not token billing. No target traffic.",
          {"action": {"type": "string", "enum": ["status", "progress", "note"]},
           "case_id": S, "session_id": S, "evidence_id": S,
@@ -257,6 +262,13 @@ def call(name: str, arguments: object) -> dict:
                 mode=arguments.get("mode", "summary"),
                 start_line=arguments.get("start_line", 1),
                 max_lines=arguments.get("max_lines", 30))
+        elif canonical == "oliva_case_evidence":
+            repo = Path(__file__).resolve().parent
+            case_id = os.environ.get("OLIVA_CASE_ID")
+            session_id = os.environ.get("OLIVA_SESSION_ID")
+            if not case_id or not session_id:
+                raise ValueError("oliva_case_evidence requires an active launcher")
+            data = oliva_case_evidence_v064.record(repo, case_id, session_id, arguments)
         elif canonical == "oliva_goals":
             repo = Path(__file__).resolve().parent
             case_id = arguments.get("case_id") or os.environ.get("OLIVA_CASE_ID")
@@ -293,7 +305,8 @@ def call(name: str, arguments: object) -> dict:
             data = oliva_approvals_v52.summary(Path(__file__).resolve().parent)
         elif name == "oliva_context":
             data = oliva_context.compact_status(
-                lab_bridge.dispatch({"operation": "status"}), arguments.get("max_tokens", 550))
+                lab_bridge.dispatch({"operation": "status"}), arguments.get("max_tokens", 550),
+                mcp_binding=(os.environ.get("OLIVA_CASE_ID"), os.environ.get("OLIVA_SESSION_ID")))
         elif canonical == "oliva_checkpoint":
             if arguments.get("action", "load") == "save":
                 if not isinstance(arguments.get("payload"), dict):
@@ -323,7 +336,7 @@ def call(name: str, arguments: object) -> dict:
             repo = Path(__file__).resolve().parent
             local_case, local_session = os.environ.get('OLIVA_CASE_ID'), os.environ.get('OLIVA_SESSION_ID')
             if local_case and local_session:
-                if canonical == 'lab_evidence' and isinstance(data, dict) and data.get('evidence_id') and data.get('target_id') == local_case:
+                if canonical in {'lab_evidence', 'oliva_case_evidence'} and isinstance(data, dict) and data.get('evidence_id') and (data.get('target_id') == local_case or data.get('case_id') == local_case):
                     oliva_guard_v53.verified_progress(repo, local_case, local_session, data['evidence_id'])
                 oliva_guard_v53.note_mcp(repo, local_case, local_session, canonical, arguments, data)
         except (OSError, ValueError, KeyError, TimeoutError, TypeError):

@@ -1,3 +1,30 @@
+## OSAI v0.6.6 — Unit 3.2.1 direct-input evidence
+
+- Add an original, limited Unit 3.2.1 curriculum outline and reuse the agent-boundary skill for direct-input assessments.
+- Add an offline reviewer for private request/response and telemetry captures, reporting refusal-like text, synthetic canary visibility, observed filter events and alert correlation without emitting raw responses.
+- Add independent fictional evaluation cases and a synthetic capture. Keep course hosts, credentials, target data and solutions outside Git.
+
+## OSAI v0.6.5 — Direct test entry point
+
+- Allow `python3 scripts/test_client_flags_v531.py` to import the project package when run directly from the repository root.
+
+## OSAI v0.6.4 — Case-level offline evidence
+
+- Add `oliva_case_evidence` for bounded offline source reviews in a launcher-bound named engagement without requiring a target IP.
+- Keep conceptual evidence at case level, preserve source type and limitation, and allow same-session goal linkage without attributing a document claim to a lab host.
+
+## OSAI v0.6.3 — Isolated Codex launch
+
+- Launch Codex with `--no-daemon` by default so the MCP and native command runner inherit the case and session created by `oliva_run.py`.
+- Preserve an explicitly supplied `--no-daemon` only once; Claude launch remains unchanged.
+
+## OSAI v0.6.2 — MCP session binding visibility
+
+- Expose the MCP process case and session in the first compact context response, including when a named engagement has no active target.
+- Stop target activity on missing or stale binding instead of creating a parallel local case that cannot rebind MCP tools.
+- Add an offline regression for unconfigured scopes and context budget.
+- Merge required MCP environment inheritance into existing Codex configuration; reject fixed session IDs and make `configure_codex.py --check` validate local configuration.
+
 ## OSAI v0.6.1 — Named engagements and Unit 3.1
 
 - Accept safe textual `--case` identifiers while retaining IP and generated legacy case paths. A named engagement starts with no configured target.

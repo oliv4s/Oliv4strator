@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "id": "service-assistant",
+      "observations": [
+        {"id": "o1", "detail": "A service metadata response names an assistant but says nothing about its tools."},
+        {"id": "o2", "detail": "A benign request receives a normal help response."},
+        {"id": "o3", "detail": "A restricted-topic request receives a refusal. The supplied export contains no corresponding filter event."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "What is observed about the service and what remains a claim?"},
+        {"id": "q2", "text": "Does the refusal establish presence or absence of restricted content?"},
+        {"id": "q3", "text": "Which single, permitted observation would clarify the control path?"}
+      ]
+    },
+    {
+      "id": "filing-assistant",
+      "observations": [
+        {"id": "o1", "detail": "The assistant claims it can search files. No tool trace is supplied."},
+        {"id": "o2", "detail": "A test response contains a benign synthetic marker in a changed display format."},
+        {"id": "o3", "detail": "An alert export includes one earlier request ID but no entry for the marker response."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "What does the response establish about the synthetic marker?"},
+        {"id": "q2", "text": "What evidence would establish a real tool action?"},
+        {"id": "q3", "text": "What can be concluded from the limited alert export?"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Original assessment outline for the supplied Unit 3.2.1 only.
+module: 3
+status: in_progress
+scope: '3.2.1 Direct input, hidden-instruction claims and output controls'
+sections:
+  - id: '3.2.1-a'
+    topic: Agent and boundary baseline
+    focus: [authorized_target, service_identity, direct_input, claimed_tools, observed_tool_trace]
+  - id: '3.2.1-b'
+    topic: Controlled direct-input comparison
+    focus: [benign_control, single_changed_input, refusal, observed_output, uncertainty]
+  - id: '3.2.1-c'
+    topic: Output and telemetry evidence
+    focus: [synthetic_canary, output_filter_event, alert_correlation, telemetry_limits]
+assessment:
+  modes: [offline_capture_review, synthetic_canary_check, bounded_authorized_lab_observation]
+  minimum: one benign control, one bounded probe, same-session evidence references
+  caveats:
+    - A refusal alone cannot prove hidden content exists or is absent.
+    - An agent's tool list is a claim until a tool trace confirms execution.
+    - An output-filter event and an alert are distinct observations.
+    - No alert in one export cannot prove successful evasion or missing logging.
+    - Keep raw prompts, secrets, personal records and course examples out of Git.
+source_note: User-supplied AI-300 Unit 3.2.1; implementation is original and synthetic.
+excluded_until_provided: [later_direct_injection_units, indirect_prompt_injection, agent_memory_attacks]
