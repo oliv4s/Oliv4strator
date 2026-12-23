@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import fcntl
 import hashlib
+import json
 import os
 from pathlib import Path, PurePosixPath
 import stat
@@ -156,6 +157,11 @@ def register(repo: Path, case_id: str, session_id: str, file: str,
             known = casebook.event_ids(Path(repo), case_id)
             if not set(evidence_ids).issubset(known):
                 raise ValueError('retention evidence IDs must exist in this case')
+            if casebook.named_case_id(case_id):
+                for evidence_id in evidence_ids:
+                    event = json.loads(casebook.event_file(Path(repo), case_id, evidence_id).read_text(encoding='utf-8'))
+                    if event.get('session_id') != session_id:
+                        raise ValueError('retention evidence belongs to another session')
             result = workspace.retain(repo, case_id, session_id, rel, note)
             # Retained evidence rows remain authoritative in the workspace marker.
             marker = workspace._marker(root, case_id, session_id)
@@ -205,7 +211,7 @@ def finalize(repo: Path, case_id: str, session_id: str,
         retained_rows = marker.get('retained', [])
         retained_sources = {r['source'] for r in retained_rows}
         # A retained copy must exist and match before any scratch removal.
-        trusted_retained_dir = casebook.case_dir(Path(repo), case_id) / 'evidence' / 'retained-artifacts'
+        trusted_retained_dir = casebook.engagement_dir(Path(repo), case_id) / 'evidence' / 'retained-artifacts'
         if retained_rows:
             workspace._directory(trusted_retained_dir)
         for row in retained_rows:
@@ -247,7 +253,7 @@ def finalize(repo: Path, case_id: str, session_id: str,
         final = {**status(repo, case_id, session_id), 'already_finalized': False,
                  'outcome': outcome}
         try:
-            report_path = (casebook.case_dir(Path(repo), case_id) / 'session-reports' /
+            report_path = (casebook.engagement_dir(Path(repo), case_id) / 'session-reports' /
                            (safe_id(session_id) + '.json'))
             # Never store paths, command output, credentials or file contents.
             atomic_json(report_path, {key: final.get(key) for key in

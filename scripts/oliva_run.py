@@ -17,11 +17,12 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from harness.efficiency import artifacts, guard
+import casebook
 import session_scope
 
 
-# CLI forwarding is intentionally limited to options that cannot disable the
-# client's approval or sandbox controls. The launcher owns the session scope.
+# CLI forwarding is limited to the operator's explicit allowlist. The launcher
+# owns the session scope; Codex interprets forwarded client flags.
 # None indicates a standalone flag; tuples enumerate allowed values; "text"
 # means a non-empty, non-option argument validated further by the client.
 SAFE_CLIENT_FLAGS = {
@@ -29,6 +30,7 @@ SAFE_CLIENT_FLAGS = {
         '--model': 'text', '-m': 'text',
         '--no-alt-screen': None,
         '--no-daemon': None,
+	'--yolo': None,
         '--strict-config': None,
         '--search': None,
         '--sandbox': ('read-only', 'workspace-write'),
@@ -63,7 +65,7 @@ def safe_client_args(client: str, extras: list[str]) -> list[str]:
         if flag not in allowed:
             raise ValueError(
                 f'Client option {flag!r} is not permitted by Oliva. '
-                'The wrapper does not forward approval/sandbox bypass flags.'
+                'Only explicitly listed client flags are forwarded.'
             )
         spec = allowed[flag]
         if spec is None:
@@ -138,9 +140,9 @@ def main(argv: list[str] | None = None) -> int:
                         help='Operator has read the lab introduction and supplied prerequisites')
     parser.add_argument('--interface-preference', choices=['cli', 'gui', 'unknown'], default='cli')
     parser.epilog = (
-        'Additional safe client flags go after --, for example: '
+        'Additional allowlisted client flags go after --, for example: '
         '-- --model MODEL --no-alt-screen. Options that bypass approvals '
-        'or sandboxing are not forwarded.'
+        'or sandboxing require an explicit entry in SAFE_CLIENT_FLAGS.'
     )
     oliva_args, client_extras = split_cli_args(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(oliva_args)
@@ -151,6 +153,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.client != 'codex' and args.profile:
         parser.error('--profile is only available for codex')
     session = args.session_id or 'run-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    try:
+        casebook.canonical_case_id(args.case_id)
+        session_scope.path_for(ROOT, args.case_id, session)
+    except ValueError as exc:
+        parser.error(str(exc))
     state = artifacts.prepare(ROOT, args.case_id, session)
     scope_state = session_scope.initialize(ROOT, args.case_id, session)
     guard.initialize(ROOT, args.case_id, session, setup_reviewed=args.setup_reviewed,

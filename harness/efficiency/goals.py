@@ -14,7 +14,7 @@ GOAL_ID = re.compile(r"g-[0-9a-f]{12}\Z")
 
 
 def _path(repo: Path, case_id: str, session_id: str) -> Path:
-    case_dir = casebook.case_dir(Path(repo), case_id)
+    case_dir = casebook.engagement_dir(Path(repo), case_id)
     safe_id(session_id)
     return case_dir / "sessions" / session_id / "goals.json"
 
@@ -47,19 +47,24 @@ def operate(repo: Path, case_id: str, session_id: str, request: dict) -> dict:
     if action == "add":
         description = request.get("description")
         expected = request.get("expected_evidence", "")
+        target_id = request.get("target_id")
         if not isinstance(description, str) or not 8 <= len(description.strip()) <= 500:
             raise ValueError("Goal description must contain 8..500 characters")
         if not isinstance(expected, str) or len(expected) > 300:
             raise ValueError("expected_evidence must be at most 300 characters")
+        if target_id is not None:
+            casebook.canonical_case_id(target_id)
         if len(data["goals"]) >= 30:
             raise ValueError("Maximum 30 goals per session")
         duplicate = next((row for row in data["goals"]
-                          if row["description"].casefold() == description.strip().casefold()), None)
+                          if row["description"].casefold() == description.strip().casefold()
+                          and row.get("target_id") == target_id), None)
         if duplicate:
             return {"goal": duplicate, "existing": True}
         row = {"goal_id": "g-" + uuid4().hex[:12], "description": description.strip(),
-               "expected_evidence": expected.strip(), "status": "pending",
-               "evidence_ids": [], "note": ""}
+               "expected_evidence": expected.strip(), "target_id": target_id,
+               "status": "pending",
+               "evidence_ids": [], "evidence_refs": [], "note": ""}
         data["goals"].append(row)
     elif action == "update":
         goal_id = request.get("goal_id")
@@ -78,14 +83,18 @@ def operate(repo: Path, case_id: str, session_id: str, request: dict) -> dict:
         if evidence_id:
             if not isinstance(evidence_id, str) or evidence_id not in casebook.event_ids(Path(repo), case_id):
                 raise ValueError("Evidence ID does not exist in this case")
-            event_path = casebook.case_dir(Path(repo), case_id) / "events" / (evidence_id + ".json")
-            if event_path.is_symlink():
-                raise ValueError("Evidence event cannot be a symlink")
-            event = json.loads(event_path.read_text(encoding="utf-8"))
+            event = json.loads(casebook.event_file(Path(repo), case_id, evidence_id).read_text(encoding="utf-8"))
+            if casebook.named_case_id(case_id) and event.get("session_id") != session_id:
+                raise ValueError("Evidence belongs to another session")
+            if row.get("target_id") and event.get("target_id") != row["target_id"]:
+                raise ValueError("Evidence belongs to another target")
             if event.get("kind") not in {"observation", "code_finding", "program_finding"}:
                 raise ValueError("Goal verification requires an observation or finding event")
             if evidence_id not in row["evidence_ids"]:
                 row["evidence_ids"].append(evidence_id)
+                row.setdefault("evidence_refs", []).append({
+                    "id": evidence_id, "target": event.get("target_id"),
+                    "session": event.get("session_id") or session_id})
         if status == "verified" and not row["evidence_ids"]:
             raise ValueError("A goal cannot be verified without evidence from this case")
         row["status"] = status

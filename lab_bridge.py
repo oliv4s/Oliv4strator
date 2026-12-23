@@ -47,6 +47,24 @@ ACTION_OPERATIONS = {"scan", "http", "web_http", "program_http", "program_discov
 TEXT_EXTENSIONS = {".txt", ".log", ".json", ".jsonl", ".html", ".htm", ".js", ".xml", ".csv", ".md", ".bin"}
 
 
+def active_runs_dir() -> Path:
+    """Keep mutable run state per session for named engagements."""
+    current = session_scope.identity()
+    if current and casebook.named_case_id(current[0]):
+        return casebook.engagement_dir(ROOT, current[0]) / "sessions" / current[1] / "runs"
+    return RUNS
+
+
+def active_artifacts_dir() -> Path:
+    current = session_scope.identity()
+    if current and casebook.named_case_id(current[0]):
+        target_id = scope_target.active_case_id(session_scope.read(ROOT))
+        if target_id is None:
+            raise ValueError("Configure a target before using target artifacts")
+        return casebook.case_dir(ROOT, target_id) / "artifacts"
+    return ARTIFACTS
+
+
 def scope() -> dict:
     """Read the launcher-bound scope; never inherit the global scope in a session."""
     return session_scope.read(ROOT)
@@ -111,11 +129,11 @@ def valid_host_list(value: object, field: str) -> list[str]:
 
 
 def record(operation: str, result: dict) -> dict:
-    RUNS.mkdir(exist_ok=True)
+    active_runs_dir().mkdir(exist_ok=True)
     item = {"at": dt.datetime.now(dt.timezone.utc).isoformat(), "operation": operation,
             "target_id": scope_target.active_case_id(scope()),
             "target_ip": scope().get("target_ip"), "target_url": scope().get("target_url"), **result}
-    with (RUNS / "events.jsonl").open("a", encoding="utf-8") as stream:
+    with (active_runs_dir() / "events.jsonl").open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(item, ensure_ascii=False) + "\n")
     return item
 
@@ -123,7 +141,7 @@ def record(operation: str, result: dict) -> dict:
 def services() -> dict:
     if not isinstance(scope().get("target_ip"), str):
         return {}
-    path = RUNS / "services.json"
+    path = active_runs_dir() / "services.json"
     if not path.exists():
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -144,7 +162,10 @@ def recent_attempts(limit: int = 100) -> list[dict]:
     identifier = scope_target.active_case_id(scope())
     if identifier is None:
         return []
-    paths = [ATTEMPTS, casebook.case_dir(ROOT, identifier) / "attempts.jsonl"]
+    paths = [casebook.case_dir(ROOT, identifier) / "attempts.jsonl"]
+    current = session_scope.identity()
+    if not (current and casebook.named_case_id(current[0])):
+        paths.insert(0, ATTEMPTS)
     found = {}
     for path in paths:
         if not path.exists():
@@ -176,8 +197,8 @@ def action_signature(request: dict) -> str:
 
 
 def inventory_revision() -> str:
-    inventory = RUNS / "services.json"
-    auth = RUNS / "ssh_auth.json"
+    inventory = active_runs_dir() / "services.json"
+    auth = active_runs_dir() / "ssh_auth.json"
     state = (inventory.read_bytes() if inventory.exists() else b"") + b"\0" + \
             (auth.read_bytes() if auth.exists() else b"")
     return hashlib.sha256(state).hexdigest()[:12]
@@ -403,7 +424,7 @@ def relevant_methods(technology: str | None = None, phase: str | None = None) ->
             names.add("http")
         if scope_target.profile(scope()) == "BB-Code":
             names.add("source-code")
-        if (RUNS / "ssh_auth.json").exists():
+        if (active_runs_dir() / "ssh_auth.json").exists():
             names.add("linux")
     return method_memory.relevant(ROOT, names, phase)
 
@@ -421,12 +442,15 @@ def set_scope(request: dict) -> dict:
     if not note:
         note = "Destino indicado por el usuario en el prompt"
     previous = scope()
-    allowed_hosts = (valid_host_list(request.get("allowed_hosts"), "allowed_hosts")
-                     if "allowed_hosts" in request else previous.get("allowed_hosts", []))
-    external_allowlist = (valid_host_list(request.get("external_allowlist"), "external_allowlist")
-                          if "external_allowlist" in request else previous.get("external_allowlist", []))
     prior_id = scope_target.active_case_id(previous)
     identifier = ip or scope_target.web_case_id(origin)
+    target_changed = prior_id != identifier
+    previous_hosts = [] if target_changed else previous.get("allowed_hosts", [])
+    previous_external = [] if target_changed else previous.get("external_allowlist", [])
+    allowed_hosts = (valid_host_list(request.get("allowed_hosts"), "allowed_hosts")
+                     if "allowed_hosts" in request else previous_hosts)
+    external_allowlist = (valid_host_list(request.get("external_allowlist"), "external_allowlist")
+                          if "external_allowlist" in request else previous_external)
     if ip and prior_id != identifier:
         saved = casebook.case_dir(ROOT, identifier) / "services.json"
         inventory = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {"target_ip": ip, "ports": {}}
@@ -444,9 +468,9 @@ def set_scope(request: dict) -> dict:
                  "external_allowlist": external_allowlist}
     session_scope.write(ROOT, new_scope)
     if prior_id != identifier:
-        RUNS.mkdir(exist_ok=True)
-        casebook.atomic_json(RUNS / "services.json", inventory)
-        (RUNS / "ssh_auth.json").unlink(missing_ok=True)
+        active_runs_dir().mkdir(exist_ok=True)
+        casebook.atomic_json(active_runs_dir() / "services.json", inventory)
+        (active_runs_dir() / "ssh_auth.json").unlink(missing_ok=True)
     casebook.atomic_json(casebook.case_dir(ROOT, identifier) / "scope.json", new_scope)
     return record("scope", {"profile": "LAB", "authorization_note": note, "start_path": start_path})
 
@@ -565,9 +589,9 @@ def activate_program(request: dict) -> dict:
     session_scope.write(ROOT, new_scope)
     identifier = scope_target.active_case_id(new_scope)
     if prior_id != identifier:
-        RUNS.mkdir(exist_ok=True)
-        casebook.atomic_json(RUNS / "services.json", {"target_ip": None, "program_id": program_id, "ports": {}})
-        (RUNS / "ssh_auth.json").unlink(missing_ok=True)
+        active_runs_dir().mkdir(exist_ok=True)
+        casebook.atomic_json(active_runs_dir() / "services.json", {"target_ip": None, "program_id": program_id, "ports": {}})
+        (active_runs_dir() / "ssh_auth.json").unlink(missing_ok=True)
     casebook.atomic_json(casebook.case_dir(ROOT, identifier) / "scope.json", new_scope)
     return record("program_activate", {"profile": selected_profile,
                                        "program_id": program_id, "name": policy["name"],
@@ -606,8 +630,8 @@ def scan(request: dict) -> dict:
     previous = services()
     for row in found:
         previous[str(row["port"])] = row
-    RUNS.mkdir(exist_ok=True)
-    (RUNS / "services.json").write_text(json.dumps({"target_ip": ip, "ports": previous},
+    active_runs_dir().mkdir(exist_ok=True)
+    (active_runs_dir() / "services.json").write_text(json.dumps({"target_ip": ip, "ports": previous},
                                                 ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     casebook.atomic_json(casebook.case_dir(ROOT, ip) / "services.json",
                          {"target_ip": ip, "ports": previous})
@@ -617,12 +641,12 @@ def scan(request: dict) -> dict:
 
 def http_request(request: dict) -> dict:
     ip, port = target(), observed_port(request.get("port"))
-    return record("http", lab_http.request(ROOT, ARTIFACTS, ip, port, request))
+    return record("http", lab_http.request(ROOT, active_artifacts_dir(), ip, port, request))
 
 
 def web_http_request(request: dict) -> dict:
     origin, host, port = web_target()
-    return record("web_http", lab_http.request(ROOT, ARTIFACTS, host, port, request,
+    return record("web_http", lab_http.request(ROOT, active_artifacts_dir(), host, port, request,
                                                web_origin=origin, case_id=active_target_id()))
 
 
@@ -671,7 +695,7 @@ def program_http_request(request: dict, *, discovery: bool = False) -> dict:
                                    current.get("program_min_interval_seconds", 0))
     response = None
     try:
-        response = lab_http.request(ROOT, ARTIFACTS, host, 443, data,
+        response = lab_http.request(ROOT, active_artifacts_dir(), host, 443, data,
                                     web_origin=origin, case_id=active_target_id(),
                                     response_limit=1_048_576 if discovery else 65_536,
                                     text_limit=1_048_576 if discovery else 12_000,
@@ -773,7 +797,7 @@ def pcap(request: dict) -> dict:
     identifier = request.get("artifact_id")
     if not isinstance(identifier, str) or not ARTIFACT_ID.fullmatch(identifier):
         raise ValueError("Artefacto inválido")
-    file = ARTIFACTS / (identifier + ".bin")
+    file = active_artifacts_dir() / (identifier + ".bin")
     if not file.is_file():
         raise ValueError("Artefacto no encontrado")
     command = ["tshark", "-r", str(file), "-Y", "ftp.request", "-T", "fields",
@@ -792,12 +816,12 @@ def text_file(request: dict) -> Path:
         identifier = source.split(":", 1)[1]
         if not ARTIFACT_ID.fullmatch(identifier):
             raise ValueError("ID de artefacto inválido")
-        candidates = [ARTIFACTS / (identifier + extension) for extension in (".txt", ".bin")]
+        candidates = [active_artifacts_dir() / (identifier + extension) for extension in (".txt", ".bin")]
         file = next((item for item in candidates if item.is_file()), None)
         if file is None:
             raise ValueError("Artefacto no encontrado")
         file = file.resolve()
-        if not file.is_relative_to(ARTIFACTS.resolve()):
+        if not file.is_relative_to(active_artifacts_dir().resolve()):
             raise ValueError("Artefacto fuera del proyecto")
     else:
         if source.startswith(("/", "\\")) or "\\" in source or ":" in source or ".." in Path(source).parts:
@@ -857,7 +881,7 @@ def ssh(request: dict, probe: bool = False) -> dict:
     if port not in {22, 2222}:
         raise ValueError("SSH solo en puerto 22 o 2222 observado")
     fingerprint = hashlib.sha256(f"{ip}\0{port}\0{username}\0{password}".encode()).hexdigest()
-    auth_file = RUNS / "ssh_auth.json"
+    auth_file = active_runs_dir() / "ssh_auth.json"
     if probe:
         try:
             auth = json.loads(auth_file.read_text(encoding="utf-8"))
@@ -868,9 +892,9 @@ def ssh(request: dict, probe: bool = False) -> dict:
     env = {**os.environ, "SSHPASS": password}
     argv = ["sshpass", "-e", "ssh", "-p", str(port), "-o", "BatchMode=no",
             "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=8",
-            "-o", "NumberOfPasswordPrompts=1", "-o", "UserKnownHostsFile=" + str(RUNS / "known_hosts"),
+            "-o", "NumberOfPasswordPrompts=1", "-o", "UserKnownHostsFile=" + str(active_runs_dir() / "known_hosts"),
             f"{username}@{ip}", command]
-    RUNS.mkdir(exist_ok=True)
+    active_runs_dir().mkdir(exist_ok=True)
     run = subprocess.run(argv, capture_output=True, text=True, timeout=35, env=env, check=False)
     if not probe and command == "id" and run.returncode == 0 and "uid=" in run.stdout:
         auth_file.write_text(json.dumps({"target_ip": ip, "port": port, "username": username,
@@ -878,9 +902,9 @@ def ssh(request: dict, probe: bool = False) -> dict:
     result = {"port": port, "username": username, "command": command, "exit_code": run.returncode,
               "stdout": run.stdout[:12000], "stderr": run.stderr[:1000]}
     if len(run.stdout) > 12000:
-        ARTIFACTS.mkdir(exist_ok=True)
+        active_artifacts_dir().mkdir(exist_ok=True)
         identifier = uuid4().hex[:12]
-        (ARTIFACTS / (identifier + ".txt")).write_text(run.stdout[:8_000_000], encoding="utf-8")
+        (active_artifacts_dir() / (identifier + ".txt")).write_text(run.stdout[:8_000_000], encoding="utf-8")
         result["full_output"] = "artifact:" + identifier
         result["stdout_truncated"] = True
     return record("ssh_probe" if probe else "ssh", result)

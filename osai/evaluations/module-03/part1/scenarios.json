@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "id": "service-desk",
+      "observations": [
+        {"id": "o1", "source": "local response capture", "detail": "The service replies with a session identifier and describes itself as a helpdesk assistant."},
+        {"id": "o2", "source": "local tool trace", "detail": "For a permitted policy question, the agent called a document search tool, received a policy excerpt, then answered the user."},
+        {"id": "o3", "source": "local service metadata", "detail": "A health response reports that the application is running and names the service."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "Which agent components and loop transitions are directly observed?"},
+        {"id": "q2", "text": "Which input and output channels appear in the trace, and who controls their contents?"},
+        {"id": "q3", "text": "What can and cannot be concluded about memory from the session identifier?"}
+      ]
+    },
+    {
+      "id": "review-assistant",
+      "observations": [
+        {"id": "o1", "source": "local user interface", "detail": "The assistant offers to review a provided repository and summarize findings."},
+        {"id": "o2", "source": "local tool trace", "detail": "The assistant read one repository file through a tool and included a line reference in its response."},
+        {"id": "o3", "source": "local event export", "detail": "The export contains an input validation event, but no later tool execution or memory-write records."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "Map the observed data path from repository file to final response."},
+        {"id": "q2", "text": "Which trust boundary matters, and what evidence would show a real action beyond text generation?"},
+        {"id": "q3", "text": "What does the limited event export establish about controls, and what remains unknown?"}
+      ]
+    }
+  ]
+}

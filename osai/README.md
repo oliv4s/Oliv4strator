@@ -57,4 +57,10 @@ OSAI autonomy means resolving routine analysis and workflow choices without aski
 ## Module 2 consolidated reporting
 Keep section skills separate and load only relevant material. A named report can group reviewed observations from several existing cases without changing runtime scope. Use `python3 scripts/oliva_osai_summary.py --input PRIVATE_MANIFEST.json`. The manifest contains `case` (a report label) and `objectives` (one entry per question, with `id`, `question`, `status`, optional `answer`, and `evidence` references containing `target`, `session`, `id`). References are not independently validated. Never equate a client timeout with a negative server result. Keep original question numbering and report answers before operational metrics.
 
-The launcher already supports safe native client options after `--`, e.g. `-- --model MODEL --no-alt-screen`. `--profile` selects the client configuration, not the OSAI curriculum. Runtime case identifiers and authorization remain unchanged.
+The launcher already supports safe native client options after `--`, e.g. `-- --model MODEL --no-alt-screen`. `--profile` selects the client configuration, not the OSAI curriculum.
+
+## Named engagements (v0.6.1)
+`--case osai-module-3.1` creates one engagement with separate `sessions/` and `targets/` folders. The case name is organizational; a named case starts with no active target. Configure each authorized target explicitly in the session scope before target interaction. Target inventories, attempts, artifacts and events stay under `cases/<case>/targets/<target_id>/`; mutable run state, goals and scope stay under the session. Older IP and generated case IDs retain their paths. Evidence attached to a goal must come from the same session, and its target is recorded in `evidence_refs`. Switching targets does not carry allowed hosts or external allowlists into the new scope unless explicitly supplied.
+
+## Module 3.1 — single-agent architecture
+`curriculum/module-03-part1.yaml` covers only the architecture unit supplied so far. Reuse `ai-agent-boundaries`; evaluate its surface map with the new synthetic cases in `evaluations/module-03/part1/`. Keep observations, inferences and unknowns distinct. The supplied pages introduce later direct injection, indirect injection and memory attacks but do not yet provide those learning units.

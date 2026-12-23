@@ -18,11 +18,14 @@ Configura tu cliente y su modelo/API antes de arrancar. Tras actualizar, ejecuta
 # Nueva evaluación. Revisa antes las notas/instrucciones del laboratorio.
 python3 scripts/oliva_run.py --case CASE_ID --client codex --profile deepseek --setup-reviewed
 
+# Engagement con varias IPs o servicios relacionados.
+python3 scripts/oliva_run.py --case osai-module-3.1 --client codex --interface-preference cli
+
 # Diagnóstico local sin objetivo: identificador especial para una sesión de código.
 python3 scripts/oliva_run.py --case code-0000000000000053 --client codex --profile deepseek
 ```
 
-`CASE_ID` es una IP válida o un identificador admitido por `casebook.py`. El lanzador crea un workspace privado y avisa si el `scope` activo no coincide; **no cambia automáticamente el objetivo**. Usa `--setup-reviewed` solo tras leer las notas de HTB y los prerrequisitos proporcionados. Para Claude usa `--client claude`, sin `--profile`.
+`CASE_ID` puede ser una IP válida, un identificador heredado o un nombre en minúsculas con letras, números, puntos, guiones y guiones bajos. En un caso con nombre, el lanzador crea el engagement y la sesión **sin autorizar ni seleccionar un destino de red**. Indica los destinos y condiciones autorizados en el prompt; dentro de la sesión, fija el destino activo con `lab_scope` antes de usar herramientas contra él. Cada destino queda bajo `cases/<case_id>/targets/`, mientras el scope y los objetivos de la sesión quedan bajo `sessions/`. Usa `--setup-reviewed` solo tras leer las notas del laboratorio y los prerrequisitos proporcionados. Para Claude usa `--client claude`, sin `--profile`.
 
 **Opciones adicionales del cliente:** ponlas después de `--`; el lanzador valida una lista corta antes de arrancar (nunca las ejecuta mediante una shell):
 
@@ -34,7 +37,7 @@ python3 scripts/oliva_run.py --case CASE_ID --client codex --profile deepseek --
 python3 scripts/oliva_run.py --case CASE_ID --client claude -- --model sonnet --effort high --verbose
 ```
 
-Opciones compatibles: Codex (`--model`/`-m`, `--search`, `--no-alt-screen`, `--no-daemon`, `--strict-config`, `--sandbox read-only|workspace-write`, `--ask-for-approval on-request`) y Claude (`--model`, `--effort low|medium|high`, `--verbose`, `--no-session-persistence`, `--permission-mode default|plan`). Opciones que eliminan aprobaciones o aislamiento, como `--yolo`, se rechazan deliberadamente en este lanzador de evaluaciones. El cliente podría cambiar las opciones soportadas entre versiones.
+Opciones compatibles: Codex (`--model`/`-m`, `--search`, `--no-alt-screen`, `--no-daemon`, `--yolo`, `--strict-config`, `--sandbox read-only|workspace-write`, `--ask-for-approval on-request`) y Claude (`--model`, `--effort low|medium|high`, `--verbose`, `--no-session-persistence`, `--permission-mode default|plan`). El lanzador reenvía `--yolo` solo cuando lo indicas expresamente; Codex determina su efecto sobre las aprobaciones y el aislamiento. Las demás opciones no incluidas en la lista se rechazan. El cliente podría cambiar las opciones soportadas entre versiones.
 
 **Prioridad CLI:** cuando una tarea se pueda realizar de forma equivalente y autorizada en terminal, prefiérela a GUI/RDP. Si la interfaz gráfica es imprescindible, úsala; evita repetir una acción que no produce evidencia nueva. Para salidas largas, guarda el texto localmente y consulta solo fragmentos.
 

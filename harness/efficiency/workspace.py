@@ -42,7 +42,7 @@ def _directory(path: Path, *, create: bool = False) -> Path:
 
 
 def location(repo: Path, case_id: str, session_id: str) -> Path:
-    casebook.case_dir(Path(repo), case_id)  # reuse canonical case-id validation
+    casebook.engagement_dir(Path(repo), case_id)  # validate independent engagement ID
     safe_id(session_id)
     return Path(os.path.abspath(repo)) / 'work' / 'temp' / case_id / session_id
 
@@ -135,7 +135,7 @@ def retain(repo: Path, case_id: str, session_id: str, relative_file: str,
         raise ValueError('artifact must be a regular non-hardlinked file')
     if info.st_size > MAX_RETAIN_BYTES:
         raise ValueError('artifact too large for automatic retention')
-    target_dir = casebook.case_dir(Path(repo), case_id) / 'evidence' / 'retained-artifacts'
+    target_dir = casebook.engagement_dir(Path(repo), case_id) / 'evidence' / 'retained-artifacts'
     _directory(target_dir, create=True)
     # Copy to a new file in the case directory before atomic publication.
     tmp = target_dir / ('.staging-' + uuid4().hex)

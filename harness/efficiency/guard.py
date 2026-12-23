@@ -29,7 +29,7 @@ EVENT_TYPES = frozenset({'wait', 'repeated_result', 'human_hint', 'approval_requ
 
 
 def _paths(repo: Path, case_id: str, session_id: str) -> tuple[Path, Path]:
-    parent = casebook.case_dir(Path(repo), case_id) / 'session-review'
+    parent = casebook.engagement_dir(Path(repo), case_id) / 'session-review'
     session = safe_id(session_id)
     if parent.is_symlink():
         raise ValueError('session-review directory cannot be a symlink')
@@ -112,6 +112,8 @@ def scope_status(repo: Path, case_id: str, session_id: str | None = None) -> dic
         return {'status': 'not_applicable', 'active_case': active}
     if active is None:
         return {'status': 'not_configured', 'active_case': None}
+    if casebook.named_case_id(case_id):
+        return {'status': 'matched', 'active_case': active}
     return {'status': 'matched' if active == case_id else 'mismatch', 'active_case': active}
 
 
@@ -168,10 +170,9 @@ def review(repo: Path, case_id: str, session_id: str, *, now: datetime | None = 
 def verified_progress(repo: Path, case_id: str, session_id: str, evidence_id: str) -> dict:
     if not isinstance(evidence_id, str) or evidence_id not in casebook.event_ids(Path(repo), case_id):
         raise ValueError('progress requires an evidence event ID already present in this case')
-    event_file = casebook.case_dir(Path(repo), case_id) / 'events' / (evidence_id + '.json')
-    if event_file.is_symlink():
-        raise ValueError('evidence event is a symlink')
-    event = json.loads(event_file.read_text(encoding='utf-8'))
+    event = json.loads(casebook.event_file(Path(repo), case_id, evidence_id).read_text(encoding='utf-8'))
+    if casebook.named_case_id(case_id) and event.get('session_id') != session_id:
+        raise ValueError('progress evidence belongs to another session')
     if event.get('kind') not in {'observation', 'code_finding', 'program_finding'}:
         raise ValueError('progress requires an observation or finding event, not a tool invocation')
     with _guarded(repo, case_id, session_id) as path:

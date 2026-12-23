@@ -16,7 +16,8 @@ MCP (codex_lab_mcp.py) / CLI adapters
     +-- observabilidad: oliva_diagnostics (bloqueos del hook anonimos)
     +-- salida compacta: oliva_output (lectura acotada de archivos en workspace)
     v
-cases/<case_id>/         - expediente, eventos, pruebas retenidas
+cases/<case_id>/         - engagement, sesiones, objetivos e informes
+  targets/<target_id>/   - inventario y eventos de cada destino en casos con nombre
 memory/                  - lecciones generales (locales)
 programs/<program_id>/   - politicas reales, locales e ignoradas
 work/temp/               - scratch por caso y sesion

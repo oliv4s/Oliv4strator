@@ -24,7 +24,7 @@ def identity() -> tuple[str, str] | None:
 
 
 def path_for(root: Path, case_id: str, session_id: str) -> Path:
-    case_dir = casebook.case_dir(Path(root), case_id)
+    case_dir = casebook.engagement_dir(Path(root), case_id)
     if not SESSION_RE.fullmatch(session_id):
         raise ValueError("Invalid session identifier")
     return case_dir / "sessions" / session_id / "scope.json"
@@ -52,7 +52,9 @@ def read(root: Path) -> dict:
     if current is not None:
         case_id, session_id = current
         actual = scope_target.active_case_id(data)
-        if actual is not None and actual != case_id:
+        if actual is not None:
+            casebook.canonical_case_id(actual)
+        if actual is not None and not casebook.named_case_id(case_id) and actual != case_id:
             raise ValueError("Session scope does not match launcher case; refusing stale scope")
         meta = data.get("_oliva_session")
         if not isinstance(meta, dict) or meta.get("case_id") != case_id or meta.get("session_id") != session_id:
@@ -74,7 +76,9 @@ def read_for(root: Path, case_id: str, session_id: str) -> dict:
     if not isinstance(meta, dict) or meta.get("case_id") != case_id or meta.get("session_id") != session_id:
         raise ValueError("Session scope identity mismatch; refusing stale scope")
     actual = scope_target.active_case_id(data)
-    if actual is not None and actual != case_id:
+    if actual is not None:
+        casebook.canonical_case_id(actual)
+    if actual is not None and not casebook.named_case_id(case_id) and actual != case_id:
         raise ValueError("Session scope target mismatch; refusing stale scope")
     return data
 
@@ -87,8 +91,9 @@ def write(root: Path, data: dict) -> Path:
         return path
     case_id, session_id = current
     actual = scope_target.active_case_id(data)
-    if actual != case_id:
+    if actual is None or (not casebook.named_case_id(case_id) and actual != case_id):
         raise ValueError("Requested scope target must match the active launcher case")
+    casebook.canonical_case_id(actual)
     value = dict(data)
     value["_oliva_session"] = {"case_id": case_id, "session_id": session_id}
     path = path_for(Path(root), case_id, session_id)
@@ -109,7 +114,7 @@ def initialize(root: Path, case_id: str, session_id: str) -> dict:
         if not isinstance(meta, dict) or meta.get("case_id") != case_id or meta.get("session_id") != session_id:
             raise ValueError("Existing session scope identity mismatch")
         actual = scope_target.active_case_id(data)
-        if actual not in {None, case_id}:
+        if actual is not None and not casebook.named_case_id(case_id) and actual != case_id:
             raise ValueError("Existing session scope target mismatch")
         return {"created": False, "scope": data, "path": str(path)}
     target_ip = None

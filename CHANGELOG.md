@@ -1,3 +1,10 @@
+## OSAI v0.6.1 — Named engagements and Unit 3.1
+
+- Accept safe textual `--case` identifiers while retaining IP and generated legacy case paths. A named engagement starts with no configured target.
+- Store named engagement session state under `sessions/` and target inventories, attempts, artifacts and events under `targets/<target_id>/`. Goal evidence retains its target and session provenance.
+- Keep mutable run files per named session and avoid carrying host allowlists when switching targets. Add offline regression coverage for case validation, target switching and evidence isolation.
+- Add the supplied Unit 3.1 architecture outline and independent synthetic surface-mapping exercises. Reuse the existing agent-boundary skill; no course addresses, credentials or solution text are tracked.
+
 ## 2026-12-11 — OSAI Recon v0.3: evidence matrix and offline budget review
 
 - Added bounded, offline HTTP event review by case/session, method/path/status, evidence IDs, duplicate signature detection, 15-minute no-progress alerts, and operator-declared budget/scope auditing.

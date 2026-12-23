@@ -24,3 +24,8 @@ Only claim a learning unit is 'verified' after independent tests with human-revi
 - Use `osai-model-fingerprinting` for supplied captures and bounded, benign lab observations. Separate deployment metadata from model self-report and behavioral signals; never identify a model from style alone.
 - Review existing observations offline with `python3 scripts/oliva_osai_fingerprint_review.py --input LOCAL_OBSERVATIONS.json`. The reviewer performs no network or model queries.
 - Treat knowledge-cutoff claims and measured context limits cautiously: retrieval, system prompts and deployment configuration can change results. Context tests must remain small and explicitly authorized.
+
+## Module 3.1 — single-agent architecture
+- Load `ai-agent-boundaries` and reuse `osai-ai-recon` only for observed service metadata. Map components, input/output channels, tool loop, data provenance and unknowns before assessing a boundary.
+- Use the supplied architecture observations and synthetic cases under `osai/evaluations/module-03/part1/`. A session identifier, self-description or refusal is insufficient to establish persistent memory, actual tool privileges or hidden data.
+- Keep the course's example addresses, credentials and walkthrough content out of tracked files. Assess any live target only from the operator's current scope, not from the learning material.

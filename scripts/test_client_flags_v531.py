@@ -21,15 +21,19 @@ class ClientFlagTests(unittest.TestCase):
             '--search', '--sandbox=workspace-write', '--ask-for-approval', 'on-request',
         ]), ['--search', '--sandbox', 'workspace-write', '--ask-for-approval', 'on-request'])
 
+    def test_codex_forwards_operator_enabled_yolo(self):
+        self.assertEqual(oliva_run.client_command('codex', None, ['--yolo']),
+                         ['codex', '--yolo'])
+
     def test_claude_options_are_separate_from_codex_profile(self):
         self.assertEqual(oliva_run.client_command('claude', None, [
             '--model=sonnet', '--effort', 'high', '--verbose',
         ]), ['claude', '--model', 'sonnet', '--effort', 'high', '--verbose'])
 
-    def test_approval_and_sandbox_bypasses_are_not_forwarded(self):
+    def test_unlisted_approval_and_sandbox_bypasses_are_not_forwarded(self):
         banned = {
             'codex': [
-                ['--yolo'], ['--dangerously-bypass-approvals-and-sandbox'],
+                ['--dangerously-bypass-approvals-and-sandbox'],
                 ['--sandbox', 'danger-full-access'], ['--ask-for-approval', 'never'],
                 ['-c', 'approval_policy=never'],
             ],
@@ -59,14 +63,15 @@ class ClientFlagTests(unittest.TestCase):
         self.assertEqual(argv[0], 'codex')
         self.assertNotIn('--', argv)
 
-    def test_main_rejects_bypass_before_creating_workspace(self):
+    def test_main_rejects_unlisted_bypass_before_creating_workspace(self):
         with patch.object(oliva_run.artifacts, 'prepare') as prepare:
             with self.assertRaises(SystemExit) as ex:
-                oliva_run.main(['--case', '192.0.2.90', '--client', 'codex', '--', '--yolo'])
+                oliva_run.main(['--case', '192.0.2.90', '--client', 'codex', '--',
+                                '--dangerously-bypass-approvals-and-sandbox'])
             self.assertEqual(ex.exception.code, 2)
             prepare.assert_not_called()
 
-    def test_main_launches_with_exact_safe_flags(self):
+    def test_main_launches_with_exact_operator_flags(self):
         preflight = {'scope': {'status': 'not_configured'}, 'setup_reviewed': True,
                      'interface_preference': 'cli', 'review_reasons': []}
         with patch.object(oliva_run.artifacts, 'prepare', return_value={'workspace': '/tmp/oliva-synthetic'}), \
@@ -76,11 +81,11 @@ class ClientFlagTests(unittest.TestCase):
              patch.object(oliva_run.subprocess, 'call', return_value=0) as call:
             result = oliva_run.main([
                 '--case', '192.0.2.90', '--client', 'codex', '--profile', 'deepseek',
-                '--setup-reviewed', '--', '--no-alt-screen', '--model=deepseek-flash',
+                '--setup-reviewed', '--', '--no-alt-screen', '--model=deepseek-flash', '--yolo',
             ])
             self.assertEqual(result, 0)
             self.assertEqual(call.call_args.args[0], [
-                'codex', '--profile', 'deepseek', '--no-alt-screen', '--model', 'deepseek-flash'
+                'codex', '--profile', 'deepseek', '--no-alt-screen', '--model', 'deepseek-flash', '--yolo'
             ])
             self.assertEqual(call.call_args.kwargs['env']['OLIVA_CASE_ID'], '192.0.2.90')
 

@@ -17,15 +17,86 @@ from uuid import uuid4
 EVIDENCE_ID = re.compile(r"(?:[0-9a-f]{12}|[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12})\Z")
 HYPOTHESIS_ID = re.compile(r"h-[0-9a-f]{12}\Z")
 STATUSES = {"open", "supported", "rejected", "confirmed"}
+LEGACY_ID = re.compile(r"(?:web|program|code)-[0-9a-f]{16}\Z")
+NAMED_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
+
+
+def canonical_case_id(value: str) -> str:
+    """Validate a path component without treating a case name as a network target."""
+    if not isinstance(value, str) or not value:
+        raise ValueError("Identificador de caso inválido")
+    if LEGACY_ID.fullmatch(value):
+        return value
+    try:
+        address = ipaddress.ip_address(value)
+    except ValueError:
+        if NAMED_ID.fullmatch(value) and not re.fullmatch(r"[0-9.]+", value):
+            return value
+        raise ValueError("Identificador de caso inválido") from None
+    if address.version != 4 or address.is_loopback or address.is_unspecified or address.is_multicast:
+        raise ValueError("Dirección de caso inválida")
+    return str(address)
+
+
+def named_case_id(value: str) -> bool:
+    canonical_case_id(value)
+    if LEGACY_ID.fullmatch(value):
+        return False
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        return True
+    return False
+
+
+def engagement_dir(root: Path, case_id: str) -> Path:
+    return Path(root) / "cases" / canonical_case_id(case_id)
 
 
 def case_dir(root: Path, target_id: str) -> Path:
-    if re.fullmatch(r"(?:web|program|code)-[0-9a-f]{16}", target_id):
-        return root / "cases" / target_id
-    address = ipaddress.ip_address(target_id)
-    if address.version != 4 or address.is_loopback or address.is_unspecified or address.is_multicast:
-        raise ValueError("Dirección de caso inválida")
-    return root / "cases" / str(address)
+    """Return target storage inside a named engagement, or the legacy case path."""
+    target = canonical_case_id(target_id)
+    active = os.environ.get("OLIVA_CASE_ID", "")
+    if active and named_case_id(active) and target != active and not named_case_id(target):
+        engagement = engagement_dir(root, active)
+        targets = engagement / "targets"
+        destination = targets / target
+        if any(path.is_symlink() for path in (engagement, targets, destination)):
+            raise ValueError("Target path cannot contain a symlink")
+        return destination
+    return engagement_dir(root, target)
+
+
+def _event_dirs(root: Path, identifier: str):
+    is_engagement = named_case_id(identifier)
+    base = engagement_dir(root, identifier) if is_engagement else case_dir(root, identifier)
+    main_events = base / "events"
+    if main_events.is_symlink():
+        raise ValueError("Evidence directory cannot be a symlink")
+    yield main_events
+    if is_engagement:
+        targets = base / "targets"
+        if targets.exists():
+            if targets.is_symlink():
+                raise ValueError("Target directory cannot be a symlink")
+            for target in targets.iterdir():
+                if target.is_symlink():
+                    raise ValueError("Target directory cannot be a symlink")
+                if target.is_dir():
+                    target_events = target / "events"
+                    if target_events.is_symlink():
+                        raise ValueError("Evidence directory cannot be a symlink")
+                    yield target_events
+
+
+def event_file(root: Path, identifier: str, event_id: str) -> Path:
+    if not EVIDENCE_ID.fullmatch(event_id):
+        raise ValueError("Invalid evidence ID")
+    matches = [folder / (event_id + ".json") for folder in _event_dirs(root, identifier)
+               if (folder / (event_id + ".json")).exists()]
+    if len(matches) != 1 or matches[0].is_symlink():
+        raise ValueError("Evidence ID missing or ambiguous in this case")
+    return matches[0]
 
 
 def now() -> str:
@@ -45,18 +116,27 @@ def atomic_json(path: Path, value: object) -> None:
 def record_event(root: Path, ip: str, kind: str, detail: dict) -> dict:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     event_id = stamp + "-" + uuid4().hex[:12]
+    try:
+        target_ip = str(ipaddress.IPv4Address(ip))
+    except ValueError:
+        target_ip = None
     item = {"event_id": event_id, "at": now(), "target_id": ip,
-            "target_ip": None if ip.startswith(("web-", "program-", "code-")) else ip, "kind": kind, "detail": detail}
-    atomic_json(case_dir(root, ip) / "events" / (event_id + ".json"), item)
+            "target_ip": target_ip, "kind": kind, "detail": detail}
+    if os.environ.get("OLIVA_CASE_ID"):
+        item["case_id"] = os.environ["OLIVA_CASE_ID"]
+        item["session_id"] = os.environ.get("OLIVA_SESSION_ID")
+    directory = case_dir(root, ip) / "events"
+    if directory.is_symlink():
+        raise ValueError("Evidence directory cannot be a symlink")
+    atomic_json(directory / (event_id + ".json"), item)
     return item
 
 
 def events(root: Path, ip: str, limit: int = 20) -> list[dict]:
-    directory = case_dir(root, ip) / "events"
-    if not directory.exists():
-        return []
     found = []
-    for path in sorted(directory.glob("*.json"))[-limit:]:
+    paths = sorted((path for directory in _event_dirs(root, ip) if directory.exists()
+                    for path in directory.glob("*.json")), key=lambda path: path.name)
+    for path in paths[-limit:]:
         try:
             found.append(json.loads(path.read_text(encoding="utf-8")))
         except (OSError, ValueError):
@@ -65,8 +145,8 @@ def events(root: Path, ip: str, limit: int = 20) -> list[dict]:
 
 
 def event_ids(root: Path, ip: str) -> set[str]:
-    directory = case_dir(root, ip) / "events"
-    return {path.stem for path in directory.glob("*.json")} if directory.exists() else set()
+    return {path.stem for directory in _event_dirs(root, ip) if directory.exists()
+            for path in directory.glob("*.json")}
 
 
 def hypotheses(root: Path, ip: str) -> list[dict]:
@@ -194,6 +274,10 @@ def _change_hypothesis_unlocked(root: Path, ip: str, request: dict, known_eviden
 def summary(root: Path, ip: str) -> dict:
     current = hypotheses(root, ip)
     counts = {state: sum(row["status"] == state for row in current) for state in STATUSES}
-    return {"target_id": ip, "target_ip": None if ip.startswith(("web-", "program-", "code-")) else ip, "counts": counts,
+    try:
+        target_ip = str(ipaddress.IPv4Address(ip))
+    except ValueError:
+        target_ip = None
+    return {"target_id": ip, "target_ip": target_ip, "counts": counts,
             "active_hypotheses": [row for row in current if row["status"] in {"open", "supported"}][-12:],
             "recent_events": events(root, ip, 12)}

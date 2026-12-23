@@ -4,7 +4,7 @@ import re
 
 def summarize(data):
     name = data['case']
-    if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', name):
+    if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,63}', name):
         raise ValueError('Invalid report case name')
     rows = []
     seen = set()
