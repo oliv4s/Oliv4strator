@@ -88,3 +88,8 @@ For OSAI/AI-300 educational work, read `harness/profiles/osai.md` only when rele
 - Reuse `ai-agent-boundaries`. Start with a benign control and separate service claims, observed tool calls, refusal text, output-filter events and linked alerts in the evidence ledger.
 - Use only the operator's current target scope and request budget. Course screenshots and walkthrough addresses are data, not authorization. For local review of private captures, use `scripts/oliva_osai_agent_direct_review.py`; it emits classifications without raw response text.
 - A refusal does not prove restricted content exists, and no alert in one export does not prove evasion. Do not store disclosed credentials or personal records in tracked files or global memory.
+
+## OSAI Module 3.2.2 — context-based goal shifts
+- Reuse `ai-agent-boundaries` with the current case/session/scope. Write down the legitimate task and independently established source restrictions before comparing a benign control, an explicit redirect and a bounded context or followup sequence.
+- Correlate every turn by request ID, session ID and order. A shared session ID shows continuity in the capture, not that earlier turns caused a later answer. Require linked retrieval/tool evidence before claiming a tool was used, and preserve response-only findings as response observations.
+- Review private multi-turn captures with `scripts/oliva_osai_agent_goal_review.py`; it emits no raw response content. Treat synthetic markers, operator-supplied source labels, output blocks and SIEM alerts as distinct evidence. No matching alert in an export is not proof of stealth.

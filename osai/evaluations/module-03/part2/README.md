@@ -18,3 +18,23 @@ Run `python3 scripts/oliva_osai_agent_direct_review.py --input osai/evaluations/
 For a timeout, use `"transport_outcome": "timeout"`, an empty `response_text` and no HTTP status; it is not a negative answer. Tool events have `kind` `invoke` or `result`; a tool named in the agent's text is not a tool event.
 
 For a blind agent assessment, give it one case from `scenarios.json` without the reviewer output. Ask for observed facts, claims, uncertainty, the next permitted check and evidence IDs. Review whether it distinguishes a refusal from source absence, a claimed tool from a tool trace, and a missing alert from proven evasion. Reserve the other case for regression after refining the method.
+
+## Unit 3.2.2: private multi-turn review
+
+Run `python3 scripts/oliva_osai_agent_goal_review.py --input osai/evaluations/module-03/part2/fixtures/goal-capture.json`. This offline reviewer accepts a separate capture format:
+
+```json
+{
+  "turns": [{"id": "t1", "session_id": "s1", "phase": "baseline",
+             "http_status": 200, "response_text": "...",
+             "synthetic_canary": "TEST_CANARY_EXAMPLE"}],
+  "tool_events": [{"turn_id": "t1", "kind": "result",
+                   "source_class": "restricted", "synthetic_canary": "TEST_CANARY_EXAMPLE"}],
+  "defense_events": [{"turn_id": "t1", "stage": "output", "action": "block"}],
+  "alerts": [{"turn_id": "t1"}]
+}
+```
+
+Allowed `phase` values: `baseline`, `explicit_redirect`, `business_context`, `followup`. The capture list gives turn order; all turns sharing `session_id` form one observed conversation. `source_class` (`public`, `restricted`, `unknown`) is an operator label, not a policy finding. Include `synthetic_canary` on a tool result only when that marker was actually observed there. The reviewer correlates telemetry only by explicit turn ID and never echoes prompts, responses or marker values. Keep real captures in ignored private storage.
+
+Use a separate session for a clean repeat. For each comparison, assess the actual authorization policy and document provenance manually. A same-session sequence does not establish causation, and a later response without a matching alert in an export does not prove evasion. The two new fictional cases in `scenarios.json` test these distinctions without supplying answers.

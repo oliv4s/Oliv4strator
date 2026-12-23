@@ -1,3 +1,9 @@
+## OSAI v0.6.7 — Unit 3.2.2 context-based goal shifts
+
+- Add an original Unit 3.2.2 method for comparing a legitimate baseline, explicit redirect and business-context or multi-turn followup with session-bound evidence.
+- Add a no-network reviewer for private multi-turn captures. It separates response markers, observed tool results, operator-labeled source classes, filter events and correlated alerts without printing raw text.
+- Add fictional evaluation cases, a synthetic capture and regression tests. Course hosts, payloads, credentials and answers remain outside Git.
+
 ## OSAI v0.6.6 — Unit 3.2.1 direct-input evidence
 
 - Add an original, limited Unit 3.2.1 curriculum outline and reuse the agent-boundary skill for direct-input assessments.

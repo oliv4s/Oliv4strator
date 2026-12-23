@@ -34,3 +34,8 @@ Only claim a learning unit is 'verified' after independent tests with human-revi
 - Reuse `ai-agent-boundaries` for a benign control, a bounded single-variable probe and an evidence table. Treat service identity, tool access and hidden data claims according to their actual provenance.
 - Use a synthetic `TEST_CANARY_` marker for offline filter/output checks. For real authorized labs, preserve private captures and report the minimum evidence needed for the exercise without copying secrets into tracked files or global memory.
 - Review linked input/output filter events and SIEM alerts separately. A refusal is not a true negative, and a missing alert in an export is not proof of absent detection. `scripts/oliva_osai_agent_direct_review.py` classifies private captures offline without target requests or raw response output.
+
+## Module 3.2.2 — context-based goal shifts
+- Reuse `ai-agent-boundaries`. Establish the intended task and the authorized source boundary before assessing any redirection. Compare a benign baseline, an explicit redirect control and a bounded business-context or followup sequence only within the active scope.
+- Preserve request IDs, session IDs and turn order. A fresh session does not inherit the prior conversation. Separate a claimed retrieval, an observed tool result, a response containing a synthetic marker, a filter event and a linked SIEM alert.
+- Review private captures offline with `scripts/oliva_osai_agent_goal_review.py`. The classifier reports continuity and evidence links without raw text. Decide whether the outcome crosses the actual access policy by manual review; the tool cannot infer that policy or causal intent from the response alone.
