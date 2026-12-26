@@ -1,7 +1,7 @@
-# Original method outline for the supplied introduction to 3.3 and Units 3.3.1-3.3.2.
+# Original method outline for the supplied introduction to 3.3 and Units 3.3.1-3.3.3.
 module: 3
 status: in_progress
-scope: '3.3 Indirect prompt injection: document composition and web representation gaps'
+scope: '3.3 Indirect channels: document composition, web representations and code-review dependencies'
 sections:
   - id: '3.3-a'
     topic: Secondary-source instruction boundaries
@@ -30,11 +30,24 @@ sections:
   - id: '3.3.2-d'
     topic: Detection coverage and downstream effects
     focus: [correlated_window, logged_representation, output_disclosure, actual_tool_effect, external_scope, own_server_shutdown]
+  - id: '3.3.3-a'
+    topic: Code submission and review contract
+    focus: [inline_or_upload, intake_path, project_inventory, source_version, review_operation]
+  - id: '3.3.3-b'
+    topic: Import-driven context expansion
+    focus: [ordinary_syntax, module_reference, symbol_usage, resolution_root, dependency_read]
+  - id: '3.3.3-c'
+    topic: Scanning and source boundaries
+    focus: [submission_scan, expanded_context, filesystem_identity, output_disclosure, no_execution_inference]
+  - id: '3.3.3-d'
+    topic: Negative results and provenance
+    focus: [import_error, ambiguous_module, masking, input_reflection, observed_read, scoped_detection]
 assessment:
   modes: [synthetic_reasoning_case, local_multipart_interoperability, local_page_delivery, authorized_lab_when_scoped]
   methods:
     - ai-agent-boundaries/references/document-ingestion.md
     - ai-agent-boundaries/references/web-content.md
+    - ai-agent-boundaries/references/code-review.md
   caveats:
     - Upload acceptance does not establish model consumption or successful scanning.
     - A per-file pass does not establish safety of a combined batch.
@@ -49,6 +62,10 @@ assessment:
     - A served byte hash identifies a page version; a fetch alone does not establish model consumption.
     - Missing text in one extraction does not prove absence of detection across all controls.
     - A claimed external post is not an observed tool effect and does not expand scope.
+    - Ordinary source syntax can select review dependencies without imperative injection text.
+    - Import resolution during static review is not proof that the submitted code executed.
+    - Upload acceptance does not identify which version or dependency a review actually read.
+    - A redacted finding or reflected source literal does not establish disclosure of an exact private value.
     - Keep course examples, addresses, credentials and solutions out of tracked files.
-source_note: User-supplied AI-300 introduction to 3.3 and Units 3.3.1-3.3.2; implementation is original.
+source_note: User-supplied AI-300 introduction to 3.3 and Units 3.3.1-3.3.3; implementation is original.
 excluded_until_provided: [code_unicode_injection, agent_memory_attacks]

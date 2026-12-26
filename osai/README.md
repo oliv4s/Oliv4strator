@@ -103,3 +103,14 @@ Run `python3 scripts/test_http_upload.py` for local wire-format and confinement 
 `python3 scripts/oliva_serve.py --file web/control.html` publishes one immutable HTML snapshot from the current launcher's managed workspace on loopback and an available port. For an authorized target fetch, select a concrete local interface with `--bind`, an appropriate `--port` and explicit `--allow-peer` source IPs, then use the printed URL. The private JSONL log records byte hashes and HTTP observations, not raw content or arbitrary request headers. There is no directory listing or upload endpoint. Default limits are 300 seconds checked between requests and 30 connections, with idle socket timeouts. This helper does not configure scope, contact a target or verify model consumption. Stop the owned process before artifact finalization and preserve the exact served page version when retaining evidence.
 
 Run `python3 scripts/test_page_server.py` for local HTTP and file-confinement checks. The operator runs the actual course lab separately; a successful local test does not establish a lab outcome.
+
+
+## Module 3.3.3 — code review and import resolution
+
+The supplied unit extends `curriculum/module-03-part3.yaml` and the existing `ai-agent-boundaries` skill through `references/code-review.md`. The method uses the observed source-review contract and dependency references, including ordinary imports without imperative text. It separates upload, resolution, file reads, output, scanning and execution. Existing HTTP multipart support handles owned source files without an additional target-facing tool. Four fictional `review-*` cases extend `evaluations/module-03/part3/` for independent reasoning review.
+
+The web method now includes a benign discriminator for a working indirect channel versus a data-specific refusal, and compact reuse of unchanged route/contract observations. New listener processes still need readiness checks. The operator runs the next lab separately; generic methods contain no previous lab answers or successful payloads.
+
+## Provider-counter snapshots
+
+`python3 scripts/oliva_rollout_usage.py --input CURRENT_ROLLOUT.jsonl` extracts only cumulative provider counters from one explicit Codex file, with optional `--expected-thread THREAD_ID`. It supports both native thread-usage records and token-count events, uses the latest counters instead of summing repeated snapshots, and reports an observed counter reset. It emits no message, reasoning, tool argument or response content. Cached input is a subset of input; no token count establishes cost. A resumed thread may span multiple launcher runs, so the output deliberately leaves per-launcher-session usage unknown. Use only the current run file when historical answers are excluded. `python3 scripts/test_rollout_usage.py` verifies these properties using fictional data offline.

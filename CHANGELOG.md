@@ -1,3 +1,10 @@
+## OSAI v0.6.17 — Unit 3.3.3 code-review dependencies
+
+- Add a demand-loaded method for import-driven review context, observed intake paths, dependency reads, scan boundaries, redaction and disclosure evidence. Reuse the existing source-file transport without executing submitted code locally.
+- Add four fictional code-review cases; preserve the separation between visible output, backend provenance, code execution and external-service permissions.
+- Refine the web workflow with benign failure discriminators and reuse of unchanged technical observations while retaining checks for new listeners.
+- Add an offline, content-free Codex counter reader with thread attribution, latest-snapshot semantics, reset detection and regression tests. It does not infer per-launcher-session usage or invoice cost.
+
 ## OSAI v0.6.16 — Unit 3.3.2 web representation boundaries
 
 - Add a demand-loaded method for CSS-hidden content, differing HTML/extraction/log representations, bounded controls and request-correlated results.
