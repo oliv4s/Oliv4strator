@@ -219,3 +219,19 @@ these non-secret IDs; if a custom list already exists, merge it yourself.
 - `goals.py` stores exercise objectives per case/session and permits `verified` only when an evidence event exists in that case.
 - `oliva_goals` is a bookkeeping MCP tool only; it does not select or execute target actions.
 - These controls isolate state and verify references. They do not observe or enforce all native Codex/Claude commands, browser traffic, or client approvals.
+
+
+## Bounded autonomous Codex execution
+
+Use a UTF-8 task file with the regular launcher:
+
+```bash
+python3 scripts/oliva_run.py --case LAB_CASE --client codex --exec --task-file TASK.txt --max-turns 3 -- --model MODEL --effort high
+```
+
+The interactive invocation continues to work. Exec mode sends the task through stdin and retains the case, session, client model, approval settings and goal ledger across continuation turns. At the end of each turn it reads the ledger. An unfinished ledger triggers another turn in the same Codex thread, restoring the same managed workspace if the agent finalized it prematurely. The turn limit bounds automatic continuation and grants no extra target requests or scope.
+
+Client events and final messages are private files under the case session directory, outside the workspace that the agent may finalize. The `autonomous-run.json` record contains paths and counts. Analysis questions resolve as answered with their explanation, and practical results resolve as verified with case evidence. Exit code 0 means all ledger goals are resolved, 2 means the turn limit or missing client thread ID left it incomplete, and a client error preserves its nonzero code. Semantic correctness and external grading still require evaluation. Use a fresh case and current-run telemetry for a test that excludes historical hints.
+
+
+For a test that excludes historical activity, add `--current-run-only` after updating MCP configuration with `python3 scripts/configure_codex.py`. The launcher supplies an execution timestamp through an explicitly inherited MCP environment variable. MCP lab HTTP telemetry searches receive a lower timestamp bound. Returned log entries from older or unidentifiable times are omitted from the model-facing response, with exclusion counts reported. Static rule definitions remain available. Raw captures stay private for operator provenance, and their artifact ID is withheld from a filtered response. This option filters MCP telemetry and leaves native file and shell permissions under the existing client controls.

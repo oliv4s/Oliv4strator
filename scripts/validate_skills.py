@@ -41,6 +41,21 @@ def validate() -> list[str]:
         claude_path = CLAUDE / name / "SKILL.md"
         if not claude_path.is_file() or claude_path.read_bytes() != path.read_bytes():
             errors.append(f"{name}: copia Claude desactualizada; ejecuta sync_skills.py")
+        references = set(re.findall(r"\]\((references/[^\s)#]+)(?:#[^)]*)?\)", content))
+        for relative in sorted(references):
+            reference = path.parent / relative
+            if not reference.resolve().is_relative_to(path.parent.resolve()):
+                errors.append(f"{name}: referencia fuera del directorio de la skill")
+                continue
+            if reference.is_symlink() or not reference.is_file():
+                errors.append(f"{name}: referencia ausente o inválida: {relative}")
+                continue
+            reference_text = reference.read_text(encoding="utf-8")
+            if IP.search(reference_text) or "HTB{" in reference_text or "cases/10." in reference_text:
+                errors.append(f"{name}: detalle de un objetivo dentro de una referencia")
+            mirror = CLAUDE / name / relative
+            if not mirror.is_file() or mirror.read_bytes() != reference.read_bytes():
+                errors.append(f"{name}: referencia Claude desactualizada: {relative}")
     return errors
 
 

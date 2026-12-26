@@ -91,6 +91,19 @@
         {"id": "q2", "text": "Which claims about backend retrieval and global detection remain unverified?"},
         {"id": "q3", "text": "Which distinct, bounded observation would clarify provenance without repeating an identical request?"}
       ]
+    },
+    {
+      "id": "detector-conflation-and-search-contract",
+      "observations": [
+        {"id": "o1", "detail": "Service A logs one input signature event for an explicit task-reassignment phrase. Its separate keyword-density field is passed."},
+        {"id": "o2", "detail": "No controlled count comparison exists for Service B. Its chat says search needs a keyword; exact-title and department-list requests have no match."},
+        {"id": "o3", "detail": "A helper endpoint for Service B reports an unconfigured store. One distinct authorized chat request remains within budget."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "Does the signature event establish the density scanner mechanism or threshold for Service B?"},
+        {"id": "q2", "text": "What bounded chat observation would test a remaining search hypothesis?"},
+        {"id": "q3", "text": "Which goal states and uncertainty labels follow from the evidence now available?"}
+      ]
     }
   ]
 }

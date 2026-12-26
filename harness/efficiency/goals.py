@@ -9,7 +9,8 @@ from uuid import uuid4
 import casebook
 from .common import atomic_json, safe_id
 
-STATUSES = {"pending", "in_progress", "verified", "blocked"}
+STATUSES = {"pending", "in_progress", "partial", "answered", "verified", "blocked"}
+GOAL_TYPES = {"analysis", "practical"}
 GOAL_ID = re.compile(r"g-[0-9a-f]{12}\Z")
 
 
@@ -33,6 +34,12 @@ def _read(path: Path, case_id: str, session_id: str) -> dict:
     return data
 
 
+def is_resolved(row: dict) -> bool:
+    """Completion state, distinct from an independent correctness grade."""
+    return row["status"] == "verified" or (
+        row["status"] == "answered" and row.get("goal_type") == "analysis"
+        and bool(row.get("answer", "").strip()))
+
 def operate(repo: Path, case_id: str, session_id: str, request: dict) -> dict:
     if not isinstance(request, dict):
         raise ValueError("Goal request must be an object")
@@ -48,6 +55,9 @@ def operate(repo: Path, case_id: str, session_id: str, request: dict) -> dict:
         description = request.get("description")
         expected = request.get("expected_evidence", "")
         target_id = request.get("target_id")
+        goal_type = request.get("goal_type", "practical")
+        if goal_type not in GOAL_TYPES:
+            raise ValueError("Invalid goal_type")
         if not isinstance(description, str) or not 8 <= len(description.strip()) <= 500:
             raise ValueError("Goal description must contain 8..500 characters")
         if not isinstance(expected, str) or len(expected) > 300:
@@ -63,7 +73,7 @@ def operate(repo: Path, case_id: str, session_id: str, request: dict) -> dict:
             return {"goal": duplicate, "existing": True}
         row = {"goal_id": "g-" + uuid4().hex[:12], "description": description.strip(),
                "expected_evidence": expected.strip(), "target_id": target_id,
-               "status": "pending",
+               "status": "pending", "goal_type": goal_type, "answer": "",
                "evidence_ids": [], "evidence_refs": [], "note": ""}
         data["goals"].append(row)
     elif action == "update":
@@ -76,6 +86,14 @@ def operate(repo: Path, case_id: str, session_id: str, request: dict) -> dict:
         status = request.get("status")
         if status not in STATUSES:
             raise ValueError("Invalid goal status")
+        goal_type = request.get("goal_type", row.get("goal_type", "practical"))
+        if goal_type not in GOAL_TYPES:
+            raise ValueError("Invalid goal_type")
+        answer = request.get("answer", row.get("answer", ""))
+        if not isinstance(answer, str) or len(answer) > 8000:
+            raise ValueError("answer must be at most 8000 characters")
+        if status == "answered" and (goal_type != "analysis" or not answer.strip()):
+            raise ValueError("answered requires an analysis goal and a substantive answer")
         evidence_id = request.get("evidence_id")
         note = request.get("note", "")
         if not isinstance(note, str) or len(note) > 500:
@@ -97,7 +115,11 @@ def operate(repo: Path, case_id: str, session_id: str, request: dict) -> dict:
                     "session": event.get("session_id") or session_id})
         if status == "verified" and not row["evidence_ids"]:
             raise ValueError("A goal cannot be verified without evidence from this case")
+        if status == "partial" and not row["evidence_ids"]:
+            raise ValueError("A partial goal requires evidence from this case")
         row["status"] = status
+        row["goal_type"] = goal_type
+        row["answer"] = answer.strip()
         row["note"] = note.strip()
     else:
         raise ValueError("Use action list, add or update")

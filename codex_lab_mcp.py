@@ -27,6 +27,7 @@ from harness.efficiency import output_manager as oliva_output_v52
 from harness.efficiency import approvals as oliva_approvals_v52
 from harness.efficiency import guard as oliva_guard_v53
 from harness.efficiency import goals as oliva_goals_v04
+from harness.efficiency import evidence_window
 from harness.efficiency import case_evidence as oliva_case_evidence_v064
 
 
@@ -40,6 +41,7 @@ I = {"type": "integer"}
 B = {"type": "boolean"}
 HEADERS = {"type": "object", "additionalProperties": S}
 STRINGS = {"type": "array", "items": S}
+UPLOAD = schema({"file": S, "field": S, "content_type": S, "fields": HEADERS}, ["file"])
 
 
 def tool(name: str, description: str, properties: dict | None = None,
@@ -69,10 +71,11 @@ TOOLS = [
           "start_line": I, "max_lines": I}, ["file"], read_only=True),
     tool("oliva_diagnostics", "Aggregate anonymized hook denial categories. Native Codex permission prompts are not observable here.",
          read_only=True),
-    tool("oliva_goals", "Track exercise objectives per case and session. Verification requires an evidence ID already recorded in that case; this tool does not execute actions.",
+    tool("oliva_goals", "Track objectives. Analysis questions may be answered with a reasoned answer and explicit uncertainty. Practical goals require case evidence for verified. Evidence IDs link records; review answer correctness separately.",
          {"action": {"type": "string", "enum": ["list", "add", "update"]},
           "case_id": S, "session_id": S, "goal_id": S, "description": S,
-          "expected_evidence": S, "status": {"type": "string", "enum": ["pending", "in_progress", "verified", "blocked"]},
+          "goal_type": {"type": "string", "enum": ["analysis", "practical"]}, "answer": S,
+          "expected_evidence": S, "status": {"type": "string", "enum": ["pending", "in_progress", "partial", "answered", "verified", "blocked"]},
           "evidence_id": S, "note": S}, ["action"]),
     tool("oliva_case_evidence", "Record an offline source review in the active named case, without assigning it to a lab IP or contacting a target. This records provenance, not answer correctness.",
          {"source_type": {"type": "string", "enum": ["public_reference", "provided_material", "local_artifact", "operator_report"]},
@@ -178,13 +181,13 @@ TOOLS = [
            "confirming_evidence_ids", "related_advisories"]),
     tool("lab_scan", "Escanea puertos TCP de la IP aprobada; conserva el inventario previo.",
          {"ports": S, "retry_reason": S}, ["ports"]),
-    tool("lab_http", "HTTP contra IP y puerto observados, con Host virtual y sesiones.",
+    tool("lab_http", "HTTP contra IP y puerto observados, con Host y sesiones. upload adjunta un archivo del workspace como multipart.",
          {"port": I, "method": S, "path": S, "host": S, "headers": HEADERS,
-          "cookie": S, "session": S, "follow_redirects": B, "body": S,
+          "cookie": S, "session": S, "follow_redirects": B, "body": S, "upload": UPLOAD,
           "tls": B, "save": B, "retry_reason": S}, ["port", "method", "path"]),
     tool("lab_web_http", "HTTP contra el origen web exacto aprobado; no sigue redirecciones externas.",
          {"method": S, "path": S, "headers": HEADERS, "cookie": S,
-          "session": S, "follow_redirects": B, "body": S, "tls_verify": B,
+          "session": S, "follow_redirects": B, "body": S, "upload": UPLOAD, "tls_verify": B,
           "save": B, "retry_reason": S}, ["method", "path"]),
     tool("lab_tcp", "Lee un banner o envía un payload corto al puerto observado.",
          {"port": I, "payload": S, "retry_reason": S}, ["port"]),
@@ -334,7 +337,12 @@ def call(name: str, arguments: object) -> dict:
                 arguments["image_path"], arguments.get("record", False),
                 arguments.get("note", ""))
         else:
-            data = lab_bridge.dispatch({"operation": operation, **arguments})
+            since = (os.environ.get("OLIVA_EVIDENCE_SINCE")
+                     if canonical in {"lab_http", "lab_web_http"} else None)
+            request_args = evidence_window.request(arguments, since) if since else arguments
+            data = lab_bridge.dispatch({"operation": operation, **request_args})
+            if since:
+                data = evidence_window.response(data, since)
         try:
             # Native client tools are not visible through this stdio MCP. Only
             # instrument when launcher context is actually propagated.

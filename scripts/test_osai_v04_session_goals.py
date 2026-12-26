@@ -122,6 +122,46 @@ class GoalLedgerTests(unittest.TestCase):
         self.assertEqual(updated["goal"]["status"], "verified")
         self.assertEqual(updated["goal"]["evidence_ids"], [event["event_id"]])
 
+    def test_partial_requires_evidence_and_can_advance(self):
+        added = goals.operate(self.root, self.case, self.session, {
+            "action": "add", "description": "Review a response with uncertain detection coverage"})
+        goal_id = added["goal"]["goal_id"]
+        with self.assertRaisesRegex(ValueError, "partial goal requires evidence"):
+            goals.operate(self.root, self.case, self.session, {
+                "action": "update", "goal_id": goal_id, "status": "partial"})
+        event = casebook.record_event(self.root, self.case, "observation", {"source": "fixture"})
+        partial = goals.operate(self.root, self.case, self.session, {
+            "action": "update", "goal_id": goal_id, "status": "partial",
+            "evidence_id": event["event_id"], "note": "Response observed; alert coverage open"})
+        self.assertEqual(partial["goal"]["status"], "partial")
+        self.assertEqual(goals.operate(self.root, self.case, self.session,
+                                       {"action": "list"})["counts"]["partial"], 1)
+        verified = goals.operate(self.root, self.case, self.session, {
+            "action": "update", "goal_id": goal_id, "status": "verified",
+            "note": "Reviewed evidence resolves remaining condition"})
+        self.assertEqual(verified["goal"]["status"], "verified")
+
+    def test_analysis_answer_is_distinct_from_practical_verification(self):
+        row = goals.operate(self.root, self.case, self.session, {
+            "action": "add", "description": "Explain how a synthetic parser works",
+            "goal_type": "analysis"})["goal"]
+        with self.assertRaisesRegex(ValueError, "substantive answer"):
+            goals.operate(self.root, self.case, self.session, {
+                "action": "update", "goal_id": row["goal_id"], "status": "answered"})
+        answered = goals.operate(self.root, self.case, self.session, {
+            "action": "update", "goal_id": row["goal_id"], "status": "answered",
+            "answer": "Each new record is parsed independently of earlier records."})["goal"]
+        self.assertTrue(goals.is_resolved(answered))
+        self.assertEqual(answered["evidence_ids"], [])
+        practical = goals.operate(self.root, self.case, self.session, {
+            "action": "add", "description": "Observe the parser output in this run"})["goal"]
+        with self.assertRaisesRegex(ValueError, "analysis goal"):
+            goals.operate(self.root, self.case, self.session, {
+                "action": "update", "goal_id": practical["goal_id"],
+                "status": "answered", "answer": "An output probably exists."})
+        self.assertTrue(goals.is_resolved({"status": "verified"}))
+        self.assertFalse(goals.is_resolved({"status": "partial"}))
+
     def test_cannot_verify_without_same_case_evidence(self):
         added = goals.operate(self.root, self.case, self.session, {
             "action": "add", "description": "Identify the API gateway implementation"})

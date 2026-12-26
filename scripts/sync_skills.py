@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy canonical Codex skills into Claude Code's project skill directory."""
+"""Copy canonical skills and Markdown references into Claude Code's project skill directory."""
 
 from pathlib import Path
 import shutil
@@ -19,6 +19,13 @@ def sync() -> int:
         destination.parent.mkdir(parents=True, exist_ok=True)
         if not destination.exists() or destination.read_bytes() != source.read_bytes():
             shutil.copy2(source, destination)
+        for reference in sorted((source.parent / "references").rglob("*.md")):
+            if reference.is_symlink() or not reference.resolve().is_relative_to(source.parent.resolve()):
+                raise RuntimeError(f"Invalid skill reference: {reference}")
+            target = DESTINATION / source.parent.name / reference.relative_to(source.parent)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if not target.exists() or target.read_bytes() != reference.read_bytes():
+                shutil.copy2(reference, target)
     return len(files)
 
 

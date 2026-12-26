@@ -14,7 +14,7 @@ def summarize(data):
             raise ValueError('Missing or duplicate objective ID')
         seen.add(key)
         status = item['status']
-        if status not in ('verified', 'pending', 'blocked'):
+        if status not in ('verified', 'answered', 'partial', 'pending', 'blocked'):
             raise ValueError('Invalid objective status')
         refs = item.get('evidence', [])
         if not isinstance(refs, list):
@@ -24,7 +24,16 @@ def summarize(data):
                 raise ValueError('Evidence needs target, session and ID')
         if status == 'verified' and (not refs or not item.get('answer')):
             raise ValueError('Verified objective needs answer and evidence references')
+        if status == 'partial' and not refs:
+            raise ValueError('Partial objective needs evidence references')
+        if status == 'answered' and (item.get('goal_type') != 'analysis' or
+                                     not isinstance(item.get('answer'), str) or
+                                     not item['answer'].strip()):
+            raise ValueError('Answered objective requires analysis type and an answer')
         rows.append({'id': key, 'question': item['question'], 'status': status,
-                     'answer': item.get('answer'), 'evidence': refs})
+                     'answer': item.get('answer'), 'goal_type': item.get('goal_type', 'practical'),
+                     'evidence': refs})
     return {'case': name, 'total': len(rows), 'verified': sum(r['status']=='verified' for r in rows),
+            'partial': sum(r['status']=='partial' for r in rows),
+            'answered': sum(r['status']=='answered' for r in rows),
             'objectives': rows, 'verification': 'operator-supplied references; not independently validated'}

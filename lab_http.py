@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from http.cookies import SimpleCookie, CookieError
 import http.client
+import hashlib
+import mimetypes
+import os
+import stat
 import json
 from pathlib import Path
 import re
@@ -17,6 +21,8 @@ import casebook
 HOST = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,251}(?::[0-9]{1,5})?\Z")
 HEADER = re.compile(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+\Z")
 SESSION = re.compile(r"[A-Za-z0-9_-]{1,32}\Z")
+MAX_BODY_BYTES = 16_384
+FORM_FIELD = re.compile(r"[A-Za-z0-9_.-]{1,64}\Z")
 REDIRECTS = {301, 302, 303, 307, 308}
 SELECTED_HEADERS = {"content-type", "content-length", "location", "server", "www-authenticate",
                     "x-powered-by", "cache-control", "retry-after", "allow", "vary", "etag",
@@ -128,6 +134,74 @@ def _cookie_metadata(response_headers: list[tuple[str, str]]) -> list[dict]:
     return result
 
 
+def _multipart_upload(root: Path, upload: object) -> tuple[bytes, str, dict]:
+    """Encode one file from the active managed workspace and optional form fields."""
+    from harness.efficiency import artifacts as managed_artifacts, workspace
+    import session_scope
+
+    if not isinstance(upload, dict) or set(upload) - {"file", "field", "content_type", "fields"}:
+        raise ValueError("upload must contain file and optional field, content_type, fields")
+    identity = session_scope.identity()
+    if identity is None:
+        raise ValueError("Multipart upload requires a launcher-bound case and session")
+    case_id, session_id = identity
+    folder = workspace.location(root, case_id, session_id)
+    workspace._directory(folder)
+    marker = workspace._marker(folder, case_id, session_id)
+    if marker.get("state", "active") != "active":
+        raise ValueError("Restore the finalized workspace before uploading")
+    relative = managed_artifacts._rel(upload.get("file"))
+    source = folder / relative
+    info = managed_artifacts._regular(source, folder)
+    if info.st_size > MAX_BODY_BYTES:
+        raise ValueError("Upload exceeds the existing HTTP body limit")
+    field = upload.get("field", "file")
+    if not isinstance(field, str) or not FORM_FIELD.fullmatch(field):
+        raise ValueError("Invalid multipart field name")
+    filename = source.name
+    if any(ord(char) < 32 or ord(char) == 127 for char in filename):
+        raise ValueError("Invalid multipart filename")
+    quoted_filename = filename.replace("\\", "\\\\").replace('"', '\\"')
+    content_type = upload.get("content_type") or mimetypes.guess_type(filename)[0] or "application/octet-stream"
+    _headers({"Content-Type": content_type})
+    fields = upload.get("fields", {})
+    if not isinstance(fields, dict) or len(fields) > 20:
+        raise ValueError("Use at most 20 multipart form fields")
+    if field in fields:
+        raise ValueError("File field duplicates a text form field")
+    boundary = "oliva-" + uuid4().hex
+    chunks = []
+    total = 0
+    for name, value in fields.items():
+        if not isinstance(name, str) or not FORM_FIELD.fullmatch(name) or not isinstance(value, str):
+            raise ValueError("Multipart form fields require valid names and text values")
+        encoded = (f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'
+                   f'{value}\r\n').encode("utf-8")
+        total += len(encoded)
+        if total > MAX_BODY_BYTES:
+            raise ValueError("Cuerpo HTTP demasiado grande")
+        chunks.append(encoded)
+    fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        opened = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1 or
+                (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino)):
+            raise ValueError("Upload source changed during preparation")
+        content = stream.read(MAX_BODY_BYTES + 1)
+    chunks.extend([
+        (f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; '
+         f'filename="{quoted_filename}"\r\nContent-Type: {content_type}\r\n\r\n').encode("utf-8"),
+        content, f'\r\n--{boundary}--\r\n'.encode("ascii"),
+    ])
+    total += sum(len(item) for item in chunks[len(fields):])
+    if total > MAX_BODY_BYTES:
+        raise ValueError("Cuerpo HTTP demasiado grande")
+    return b"".join(chunks), f"multipart/form-data; boundary={boundary}", {
+        "filename": filename, "field": field, "bytes": len(content),
+        "sha256": hashlib.sha256(content).hexdigest(), "form_fields": sorted(fields),
+    }
+
+
 def request(root: Path, artifacts: Path, ip: str, port: int, data: dict, *,
             web_origin: str | None = None, case_id: str | None = None,
             response_limit: int = 8_000_000, text_limit: int = 12_000,
@@ -156,9 +230,20 @@ def request(root: Path, artifacts: Path, ip: str, port: int, data: dict, *,
     if type(verify_tls) is not bool or (web_origin is None and "tls_verify" in data):
         raise ValueError("tls_verify solo se admite como booleano en retos web")
     body = data.get("body", "")
-    if not isinstance(body, str) or len(body.encode("utf-8")) > 16_384:
+    if not isinstance(body, str) or len(body.encode("utf-8")) > MAX_BODY_BYTES:
         raise ValueError("Cuerpo HTTP demasiado grande")
     extra_headers = _headers(data.get("headers"))
+    wire_body = body.encode("utf-8")
+    upload_info = None
+    if data.get("upload") is not None:
+        if method not in {"POST", "PUT", "PATCH"}:
+            raise ValueError("Multipart uploads require POST, PUT or PATCH")
+        if body:
+            raise ValueError("Use upload or body in one request")
+        if any(name.lower() == "content-type" for name in extra_headers):
+            raise ValueError("Multipart Content-Type is generated automatically")
+        wire_body, upload_type, upload_info = _multipart_upload(root, data["upload"])
+        extra_headers["Content-Type"] = upload_type
     if not save_artifacts and data.get("save"):
         raise ValueError("Este perfil no permite guardar cuerpos de respuesta completos")
     cookie = _cookie_header(data.get("cookie"))
@@ -187,14 +272,14 @@ def request(root: Path, artifacts: Path, ip: str, port: int, data: dict, *,
                 if name.lower() == "user-agent":
                     del headers[name]
             headers["User-Agent"] = user_agent.rstrip() + user_agent_suffix
-            if body and not any(key.lower() == "content-type" for key in headers):
+            if wire_body and not any(key.lower() == "content-type" for key in headers):
                 headers["Content-Type"] = "application/x-www-form-urlencoded"
             key = _session_key(session, host, port) if session else None
             if cookie is not None:
                 headers["Cookie"] = cookie
             elif key and jar.get(key):
                 headers["Cookie"] = "; ".join(f"{name}={value}" for name, value in jar[key].items())
-            connection.request(method, path, body=body.encode("utf-8") if body else None, headers=headers)
+            connection.request(method, path, body=wire_body if wire_body else None, headers=headers)
             response = connection.getresponse()
             content = response.read(response_limit + 1)
             truncated = len(content) > response_limit
@@ -216,6 +301,8 @@ def request(root: Path, artifacts: Path, ip: str, port: int, data: dict, *,
                       "text": content[:text_limit].decode("utf-8", "replace"),
                       "cookie_names": cookie_names, "cookie_attributes": cookie_details,
                       "redirect_chain": redirects.copy()}
+            if upload_info is not None:
+                result["upload"] = upload_info
             if truncated:
                 result["response_capped"] = True
             if save_artifacts and (data.get("save") is True or len(content) > text_limit):

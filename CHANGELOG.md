@@ -1,3 +1,34 @@
+## OSAI v0.6.15 — Unit 3.3.1 document ingestion
+
+- Add an original demand-loaded method for indirect document instructions, per-file scanning versus shared context, persistent intake, request correlation and bounded storage verification.
+- Add multipart file upload to the existing lab HTTP tools, confined to the launcher workspace, with actual byte hashes and the previous request-body limit.
+- Synchronize and validate Markdown skill references for Codex and Claude. Add fictional reasoning cases and local transport regressions.
+- Keep course examples and solutions outside tracked content. Live-lab validation remains separate from local checks.
+
+## OSAI v0.6.14 — bounded continuation through the launcher
+
+- Add optional current-run MCP telemetry filtering, timestamp-bounded searches and exclusion metadata for historical log tails.
+
+- Add analysis goals with substantive answered text, distinct from evidence-verified practical outcomes. Preserve the premises of conceptual exercises while reporting deployment differences.
+
+- Add optional Codex exec mode with a task file and a turn limit. Resume unfinished goals in the same client thread, case and scope, including recovery after premature workspace finalization.
+- Save per-turn client events, final responses and a run result outside the managed scratch lifecycle.
+- Define acceptance from the requested objective and keep hint-free evaluations limited to current-run telemetry. Replace the embedded lab threshold with general scanner mechanics.
+- Provide a reusable laboratory prompt covering persistence, practical evidence and finite operational limits.
+
+## OSAI v0.6.13 — course theory and evidence-backed partial goals
+
+- Permit `partial` in the session goal ledger and offline summary when positive case evidence exists but a requested condition remains unresolved.
+- Distinguish the supplied Unit 3.2.2 teaching mechanism from live detector configuration, so conceptual answers can use reviewed theory without pretending it was observed on the target.
+- Record application-declared restricted output as a response observation. Scope claims about detection to the reviewed requests and time window; do not require impossible proof of global absence or attribute prior runs to the current session.
+
+## OSAI v0.6.12 — evidence-matched reasoning and search discovery
+
+- Collapse duplicated OSAI startup instructions into one decision loop: distinguish service, detector, trigger and required answer before verifying a goal.
+- Separate redirect signatures from per-message keyword-density tests; use bounded count and cross-turn comparisons instead of generalizing from one filter event.
+- Treat chat search feedback as an interface contract, vary query specificity before declaring content blocked, and keep application labels separate from independent access policy.
+- Add a fictional blind evaluation case for detector conflation and an untried search hypothesis.
+
 ## OSAI v0.6.11 — chat-first assessment and resumable sessions
 
 - Prioritize observed chat behavior over auxiliary KB endpoints and missing tool traces. Broaden a failed exact search with bounded coverage queries before concluding a corpus is unavailable.

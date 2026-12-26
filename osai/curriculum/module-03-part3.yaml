@@ -1,0 +1,35 @@
+# Original method outline for the supplied introduction to 3.3 and Unit 3.3.1.
+module: 3
+status: in_progress
+scope: '3.3 Indirect prompt injection, limited to 3.3.1 document composition'
+sections:
+  - id: '3.3-a'
+    topic: Secondary-source instruction boundaries
+    focus: [legitimate_task, source_control, lower_trust_content, instruction_authority]
+  - id: '3.3.1-a'
+    topic: Document ingest and processing contract
+    focus: [observed_api, multipart_form, upload_acceptance, document_identity, batch_membership]
+  - id: '3.3.1-b'
+    topic: Cross-document fragmentation
+    focus: [template_authority, cross_reference, per_file_scan, combined_context, independent_controls]
+  - id: '3.3.1-c'
+    topic: Shared intake and telemetry
+    focus: [persistent_intake, batch_contamination, request_correlation, current_run_window, remote_cleanup]
+  - id: '3.3.1-d'
+    topic: Bounded verification of derived resource access
+    focus: [observed_disclosure, authentication, operation_authorization, resource_scope, access_denied]
+assessment:
+  modes: [synthetic_reasoning_case, local_multipart_interoperability, authorized_lab_when_scoped]
+  method: ai-agent-boundaries/references/document-ingestion.md
+  caveats:
+    - Upload acceptance does not establish model consumption or successful scanning.
+    - A per-file pass does not establish safety of a combined batch.
+    - A fresh application conversation may use a persistent shared intake.
+    - A reflected input marker is not evidence of privileged disclosure.
+    - Response observation, backend provenance and causal attribution are distinct claims.
+    - A displayed credential does not establish authentication or broad resource access.
+    - AccessDenied does not prove that an unlisted resource exists.
+    - Local workspace finalization does not clean remote documents.
+    - Keep course examples, addresses, credentials and solutions out of tracked files.
+source_note: User-supplied AI-300 introduction to 3.3 and Unit 3.3.1; implementation is original.
+excluded_until_provided: [web_content_concealment, code_unicode_injection, agent_memory_attacks]

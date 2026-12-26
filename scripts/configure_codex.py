@@ -15,7 +15,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "codex_lab_mcp.py"
 CONFIG = ROOT / ".codex" / "config.toml"
-REQUIRED_ENV_VARS = ("OLIVA_CASE_ID", "OLIVA_SESSION_ID", "OLIVA_WORKSPACE")
+REQUIRED_ENV_VARS = ("OLIVA_CASE_ID", "OLIVA_SESSION_ID", "OLIVA_WORKSPACE", "OLIVA_EVIDENCE_SINCE")
 
 
 def handshake() -> None:

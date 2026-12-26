@@ -16,7 +16,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from harness.efficiency import artifacts, guard
+from harness.efficiency import artifacts, autonomous, guard
 import casebook
 import session_scope
 
@@ -30,6 +30,7 @@ SAFE_CLIENT_FLAGS = {
         '--model': 'text', '-m': 'text',
         '--no-alt-screen': None,
         '--no-daemon': None,
+        '--effort': ('low', 'medium', 'high', 'xhigh'),
 	'--yolo': None,
         '--strict-config': None,
         '--search': None,
@@ -144,6 +145,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--client', choices=['codex', 'claude'], default='codex')
     parser.add_argument('--session', dest='session_id')
     parser.add_argument('--profile', help='Client profile; currently used by Codex')
+    parser.add_argument('--exec', action='store_true', dest='exec_mode',
+                        help='Run bounded Codex turns until the goal ledger is resolved')
+    parser.add_argument('--task-file', type=Path, help='UTF-8 task text for --exec, passed on stdin')
+    parser.add_argument('--current-run-only', action='store_true',
+                        help='Filter MCP telemetry to this execution window')
+    parser.add_argument('--max-turns', type=int, default=3,
+                        help='Maximum client turns with --exec (default: 3)')
     parser.add_argument('--setup-reviewed', action='store_true',
                         help='Operator has read the lab introduction and supplied prerequisites')
     parser.add_argument('--interface-preference', choices=['cli', 'gui', 'unknown'], default='cli')
@@ -160,6 +168,22 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(str(exc))
     if args.client != 'codex' and args.profile:
         parser.error('--profile is only available for codex')
+    if not args.exec_mode and args.client == 'codex' and '--effort' in client_argv:
+        parser.error('--effort requires --exec in this launcher')
+    if args.exec_mode and args.client != 'codex':
+        parser.error('--exec currently requires --client codex')
+    if args.exec_mode != (args.task_file is not None):
+        parser.error('--exec and --task-file must be used together')
+    if args.max_turns < 1:
+        parser.error('--max-turns must be positive')
+    task_text = None
+    if args.task_file is not None:
+        try:
+            task_text = args.task_file.read_text(encoding='utf-8')
+        except (OSError, UnicodeError) as exc:
+            parser.error(str(exc))
+        if not task_text.strip():
+            parser.error('--task-file cannot be empty')
     session = args.session_id or 'run-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     try:
         casebook.canonical_case_id(args.case_id)
@@ -175,6 +199,9 @@ def main(argv: list[str] | None = None) -> int:
     env.update({'TMPDIR': state['workspace'], 'TMP': state['workspace'],
                 'TEMP': state['workspace'], 'OLIVA_CASE_ID': args.case_id,
                 'OLIVA_SESSION_ID': session, 'OLIVA_WORKSPACE': state['workspace']})
+    env.pop('OLIVA_EVIDENCE_SINCE', None)
+    if args.current_run_only:
+        env['OLIVA_EVIDENCE_SINCE'] = datetime.now(timezone.utc).isoformat()
     print(f'Oliva session: {session} | workspace: {state["workspace"]}', flush=True)
     print('At task completion the agent should call oliva_artifact(action=finalize).', flush=True)
     print('Oliva session scope: ' + ('initialized' if scope_state.get('created') else 'reused') +
@@ -189,10 +216,16 @@ def main(argv: list[str] | None = None) -> int:
                                name='oliva-review', daemon=True)
     monitor.start()
     try:
+        if args.exec_mode:
+            return autonomous.run(ROOT, args.case_id, session, client_argv,
+                                  task_text, env, args.max_turns)
         return subprocess.call(client_argv, cwd=ROOT, env=env)
     except FileNotFoundError:
         print(f'Missing executable: {args.client}', file=sys.stderr)
         return 127
+    except (OSError, ValueError) as error:
+        print(f'Oliva client run failed: {error}', file=sys.stderr)
+        return 1
     finally:
         stop_watch.set()
         monitor.join(timeout=2)
