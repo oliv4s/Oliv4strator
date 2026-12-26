@@ -36,4 +36,4 @@ assessment:
     - A KB helper endpoint failure does not establish absence of content from the chat response.
     - Visible response content proves an agent disclosure, not a particular backend tool action.
 source_note: User-supplied AI-300 Units 3.2.1 and 3.2.2; implementation is original and synthetic.
-excluded_until_provided: [web_content_concealment, code_unicode_injection, agent_memory_attacks]
+excluded_until_provided: [code_unicode_injection, agent_memory_attacks]

@@ -1,3 +1,10 @@
+## OSAI v0.6.16 — Unit 3.3.2 web representation boundaries
+
+- Add a demand-loaded method for CSS-hidden content, differing HTML/extraction/log representations, bounded controls and request-correlated results.
+- Add a one-file HTML publisher confined to the active workspace, with immutable bytes, a unique route, explicit peer restrictions, private hash-based logs and finite runtime/request limits.
+- Extend the curriculum and fictional evaluations with delivery failures, page-version attribution, content reflection, detection coverage and external-action scope. Add local HTTP interoperability and confinement tests.
+- Preserve the existing document-ingestion method, session/goal workflow and native permission controls. Live-lab validation remains an operator-run evaluation.
+
 ## OSAI v0.6.15 — Unit 3.3.1 document ingestion
 
 - Add an original demand-loaded method for indirect document instructions, per-file scanning versus shared context, persistent intake, request correlation and bounded storage verification.
