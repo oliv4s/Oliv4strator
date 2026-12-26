@@ -1,3 +1,9 @@
+## OSAI v0.6.9 — course mechanism attribution
+
+- Direct course-theory questions to supplied private notes before demanding target source code; keep course claims, observed logs and implementation unknowns separate.
+- Add scan unit, threshold and cross-turn aggregation to the Unit 3.2.2 evidence checklist, plus a fictional scanner-reasoning case.
+- Keep the operator's Unit 3.2.2 mechanism note outside Git under `osai/private/`.
+
 ## OSAI v0.6.8 — objective-count and session review
 
 - Use explicitly numbered exercise questions for the goal ledger and final report when boilerplate names a conflicting count; keep dependent actions under the parent question.

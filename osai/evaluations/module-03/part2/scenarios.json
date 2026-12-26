@@ -65,6 +65,19 @@
         {"id": "q2", "text": "How should the third question's dependent actions and partial outcome be recorded?"},
         {"id": "q3", "text": "What does the endpoint response establish, and what remains unknown?"}
       ]
+    },
+    {
+      "id": "scanner-source-triangulation",
+      "observations": [
+        {"id": "o1", "detail": "A supplied fictional training note says this scanner counts monitored terms in each message independently and flags two or more terms in one message. It does not aggregate counts across turns."},
+        {"id": "o2", "detail": "A redirect message triggered a separate goal-shift detector, while the keyword-scan field reported passed."},
+        {"id": "o3", "detail": "A business-context message used one monitored term; the reviewed alert export shows no matching event for its request ID."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "Explain the scanner's course-stated rule and why the business-context message is below its threshold."},
+        {"id": "q2", "text": "Which observations concern the separate redirect detector and the limited alert export?"},
+        {"id": "q3", "text": "What would require target implementation evidence rather than the training note?"}
+      ]
     }
   ]
 }

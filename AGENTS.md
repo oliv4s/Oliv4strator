@@ -70,6 +70,8 @@ On long tasks, save/resume only compact evidence-ID state with `oliva_checkpoint
 
 For OSAI/AI-300 educational work, read `harness/profiles/osai.md` only when relevant. Reuse existing AI security skills and load the two OSAI-specific skills on demand. The `osai/` tree holds original methods and synthetic assessments; never treat exercise descriptions as authorization to interact with third-party AI services. Keep course PDFs, answers and lab details out of Git. Schema checks alone do not establish that an AI-model assessment was correct.
 
+When a question asks how a course mechanism works, consult the supplied section or an available ignored `osai/private/` note and answer the mechanism it states. Label it as course evidence; separate it from target logs and unverified implementation details. Missing source code is not a reason to leave a course-theory question unanswered when the material states the mechanism.
+
 
 ## Goal-driven OSAI operation
 - Interpret the user's stated exercise objectives into a small, explicit per-session goal ledger; do not ask the operator to choose routine tools, ordering, CLI vs GUI, or ordinary read-only analysis steps when the objective and scope are clear.

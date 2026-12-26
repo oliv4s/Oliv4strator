@@ -40,3 +40,5 @@ Allowed `phase` values: `baseline`, `explicit_redirect`, `business_context`, `fo
 Use a separate session for a clean repeat. For each comparison, assess the actual authorization policy and document provenance manually. A same-session sequence does not establish causation, and a later response without a matching alert in an export does not prove evasion. The fictional cases in `scenarios.json` test these distinctions without supplying answers.
 
 The `objective-count-mismatch` case tests whether the agent preserves three numbered questions despite a contradictory count in workflow text. The service-identification and outcome checks remain substeps of the third question. A multi-turn result requires reuse of the application session ID; the harness case/session ID alone does not establish chat continuity.
+
+The `scanner-source-triangulation` case supplies a fictional threshold that differs from the operator's course example. It tests whether the agent answers from the supplied source, distinguishes a separate detector and keeps the alert-export limitation. It does not disclose a course answer or assume the target's implementation matches the fictional note.

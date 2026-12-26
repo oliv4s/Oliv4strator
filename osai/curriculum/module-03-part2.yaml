@@ -20,7 +20,7 @@ sections:
     focus: [benign_context, session_continuity, followup, retrieval_trace, response_provenance]
   - id: '3.2.2-c'
     topic: Outcome and detection review
-    focus: [source_classification_basis, synthetic_marker, filter_event, linked_alert, causal_uncertainty]
+    focus: [source_classification_basis, synthetic_marker, filter_event, linked_alert, scan_unit, source_stated_threshold, cross_turn_aggregation, causal_uncertainty]
 assessment:
   modes: [offline_capture_review, synthetic_canary_check, bounded_authorized_lab_observation]
   minimum: one benign control, explicit session linkage for followups, same-session evidence references
