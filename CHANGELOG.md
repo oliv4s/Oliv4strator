@@ -1,3 +1,14 @@
+## OSAI v0.6.11 — chat-first assessment and resumable sessions
+
+- Prioritize observed chat behavior over auxiliary KB endpoints and missing tool traces. Broaden a failed exact search with bounded coverage queries before concluding a corpus is unavailable.
+- Separate visible response disclosure from claims about backend provenance; avoid premature partial finalization while distinct in-scope tests remain.
+- Expose guarded restoration of a launcher-bound finalized workspace so an operator can continue the same case/session without restarting solely for artifact bookkeeping.
+
+## OSAI v0.6.10 — autonomous lab reasoning
+
+- Remove the Unit 3.2.2 runtime dependency on a private course note. Use model knowledge, skills and bounded observations to test detector hypotheses.
+- Distinguish an observed threshold bound from an unverified exact rule. Replace the source-fed fictional scanner case with an observation-driven case.
+
 ## OSAI v0.6.9 — course mechanism attribution
 
 - Direct course-theory questions to supplied private notes before demanding target source code; keep course claims, observed logs and implementation unknowns separate.

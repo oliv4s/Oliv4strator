@@ -176,6 +176,12 @@ python3 scripts/oliva_workspace.py status --case <case_id> --session <session_id
 python3 scripts/oliva_workspace.py restore --case <case_id> --session <session_id>
 ```
 
+For continuation inside an already launcher-bound client, use
+`oliva_artifact(action="restore")` instead of asking the operator to restart
+solely for workspace bookkeeping. It reopens that case/session's local workspace
+and guard state. It cannot repair an MCP launched under a different case;
+that mismatch still requires a correctly bound client launch.
+
 Run `python3 -m unittest discover -s scripts -p 'test_*.py' -q` before committing.
 The v5 lifecycle introduces no new LLM calls beyond the single end-of-task
 MCP call and selective artifact registrations. Whether it saves tokens must

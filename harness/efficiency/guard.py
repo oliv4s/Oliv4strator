@@ -124,6 +124,10 @@ def review(repo: Path, case_id: str, session_id: str, *, now: datetime | None = 
     state = _read(path)
     clock = now or datetime.now(timezone.utc)
     elapsed = max(0, int((clock - _parse(state['last_verified_progress_at'])).total_seconds()))
+    active_since = max(_parse(state['last_verified_progress_at']),
+                       _parse(state['resumed_at']) if state.get('resumed_at') else
+                       _parse(state['started_at']))
+    active_elapsed = max(0, int((clock - active_since).total_seconds()))
     cost = state.get('cumulative_cost_usd')
     flags = []
     if not state['setup_reviewed']:
@@ -135,7 +139,7 @@ def review(repo: Path, case_id: str, session_id: str, *, now: datetime | None = 
         flags.append('interactive_wait_exceeded_threshold')
     if state.get('repetition_alerts', 0) > 0:
         flags.append('repeated_identical_mcp_results')
-    if not state.get('ended_at') and elapsed >= NO_PROGRESS_REVIEW_SECONDS:
+    if not state.get('ended_at') and active_elapsed >= NO_PROGRESS_REVIEW_SECONDS:
         flags.append('no_verified_progress_wall_clock')
     if cost is not None and cost >= COST_REVIEW_USD:
         flags.append('manual_spend_review_required')
@@ -143,6 +147,7 @@ def review(repo: Path, case_id: str, session_id: str, *, now: datetime | None = 
         flags.append('manual_spend_warning')
     return {'case_id': case_id, 'session_id': session_id,
             'elapsed_since_verified_progress_seconds': elapsed,
+            'elapsed_in_active_window_seconds': active_elapsed,
             'elapsed_is_wall_clock_not_active_compute': True,
             'verified_evidence_count': len(state['progress_evidence_ids']),
             'scope': scope, 'interface_preference': state['interface_preference'],
@@ -270,3 +275,26 @@ def complete(repo: Path, case_id: str, session_id: str) -> dict:
             state['ended_at'] = utc_now()
             atomic_json(path, state)
     return review(repo, case_id, session_id)
+
+
+def resume(repo: Path, case_id: str, session_id: str) -> dict:
+    """Reopen local progress accounting after explicit artifact restoration."""
+    with _guarded(repo, case_id, session_id) as path:
+        if not path.exists():
+            return {'guard_state': 'missing', 'resumed': False}
+        state = _read(path)
+        if state.get('case_id') != case_id or state.get('session_id') != session_id:
+            raise ValueError('guard identity mismatch')
+        if not state['ended_at']:
+            return {'guard_state': 'active', 'resumed': False}
+        state['ended_at'] = None
+        state['resumed_at'] = utc_now()
+        state['last_call_sig'] = None
+        state['last_result_sig'] = None
+        state['same_result_streak'] = 0
+        state['recent_mcp_signatures'] = []
+        state['repeat_alerted_signatures'] = []
+        state['resume_count'] = state.get('resume_count', 0) + 1
+        atomic_json(path, state)
+        return {'guard_state': 'active', 'resumed': True,
+                'resume_count': state['resume_count']}

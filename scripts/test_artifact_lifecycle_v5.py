@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 import casebook
 import codex_lab_mcp
 import oliva_mcp_catalog
-from harness.efficiency import artifacts, workspace
+from harness.efficiency import artifacts, guard, workspace
 
 
 class ArtifactLifecycleTests(unittest.TestCase):
@@ -85,10 +85,22 @@ class ArtifactLifecycleTests(unittest.TestCase):
     def test_restore_reopens_quarantine(self):
         artifact = self.home / 'unknown.txt'
         artifact.write_text('safe')
+        guard.initialize(self.repo, self.case_id, self.session_id)
+        guard_path, _ = guard._paths(self.repo, self.case_id, self.session_id)
+        verified_at = json.loads(guard_path.read_text())['last_verified_progress_at']
         artifacts.finalize(self.repo, self.case_id, self.session_id, 'partial')
         result = artifacts.restore(self.repo, self.case_id, self.session_id)
         self.assertTrue(result['restored'])
+        self.assertTrue(result['guard']['resumed'])
+        self.assertEqual(json.loads(guard_path.read_text())['last_verified_progress_at'], verified_at)
         self.assertEqual((self.home / 'unknown.txt').read_text(), 'safe')
+        self.assertEqual(guard.note(self.repo, self.case_id, self.session_id,
+                                    'human_hint')['count'], 1)
+        report = json.loads((self.repo / 'cases' / self.case_id / 'session-reports' /
+                             (self.session_id + '.json')).read_text())
+        self.assertEqual(report['state'], 'active')
+        self.assertEqual(report['previous_outcome'], 'partial')
+        self.assertNotIn('outcome', report)
 
     def test_prune_only_expired_quarantine(self):
         artifacts.finalize(self.repo, self.case_id, self.session_id)
@@ -130,6 +142,12 @@ class ArtifactLifecycleTests(unittest.TestCase):
             done = codex_lab_mcp.call('oliva_artifact', {'action': 'finalize'})
             self.assertFalse(done['isError'])
             self.assertEqual(json.loads(done['content'][0]['text'])['state'], 'finalized')
+            reopened = codex_lab_mcp.call('oliva_artifact', {'action': 'restore'})
+            self.assertFalse(reopened['isError'])
+            self.assertEqual(json.loads(reopened['content'][0]['text'])['state'], 'active')
+            wrong = codex_lab_mcp.call('oliva_artifact',
+                                       {'action': 'restore', 'session_id': 'other-session'})
+            self.assertTrue(wrong['isError'])
 
     def test_bad_discard_reference_or_path(self):
         (self.home / 'check.txt').write_text('x')

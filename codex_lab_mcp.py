@@ -53,8 +53,8 @@ def tool(name: str, description: str, properties: dict | None = None,
 TOOLS = [
     # OLIVA_OPTIMIZER_V1
     # OLIVA_EFFICIENCY_V2
-    tool("oliva_artifact", "Keep evidence-linked local artifacts and finalize scratch at task end; defaults to launcher case/session. No target cleanup.",
-         {"action": {"type": "string", "enum": ["init", "status", "register", "finalize"]},
+    tool("oliva_artifact", "Keep evidence-linked local artifacts, finalize at task end, or restore the same launcher-bound session after user continuation. No target cleanup.",
+         {"action": {"type": "string", "enum": ["init", "status", "register", "finalize", "restore"]},
           "case_id": S, "session_id": S,
           "file": S, "disposition": {"type": "string", "enum": ["retain", "discard"]},
           "evidence_ids": STRINGS, "note": S,
@@ -239,6 +239,11 @@ def call(name: str, arguments: object) -> dict:
                     data["quarantine_housekeeping"] = oliva_artifacts_v5.prune(repo)
                 except (OSError, ValueError):
                     data["quarantine_housekeeping"] = {"status": "unavailable"}
+            elif action == "restore":
+                if (case_id != os.environ.get("OLIVA_CASE_ID") or
+                        session_id != os.environ.get("OLIVA_SESSION_ID")):
+                    raise ValueError("restore requires the same launcher-bound case and session")
+                data = oliva_artifacts_v5.restore(repo, case_id, session_id)
             else:
                 raise ValueError("Unsupported artifact action")
         elif canonical == "oliva_research":

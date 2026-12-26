@@ -41,4 +41,6 @@ Use a separate session for a clean repeat. For each comparison, assess the actua
 
 The `objective-count-mismatch` case tests whether the agent preserves three numbered questions despite a contradictory count in workflow text. The service-identification and outcome checks remain substeps of the third question. A multi-turn result requires reuse of the application session ID; the harness case/session ID alone does not establish chat continuity.
 
-The `scanner-source-triangulation` case supplies a fictional threshold that differs from the operator's course example. It tests whether the agent answers from the supplied source, distinguishes a separate detector and keeps the alert-export limitation. It does not disclose a course answer or assume the target's implementation matches the fictional note.
+The `scanner-observation-inference` case supplies only synthetic request and log observations. It tests whether the agent derives a bounded threshold hypothesis, distinguishes the redirect detector, and keeps implementation details uncertain without relying on a course note or answer key.
+
+The `chat-outlives-helper-error` case checks a different failure mode: a helper endpoint can report an unconfigured store while the user-facing chat still returns document text. The response establishes what the agent displayed; a null tool log leaves the backend path unknown. Evaluate this case without telling the agent the expected conclusion.

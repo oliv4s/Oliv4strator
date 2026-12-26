@@ -300,7 +300,19 @@ def restore(repo: Path, case_id: str, session_id: str) -> dict:
         atomic_json(archived / workspace.MARKER, marker)
         workspace._directory(root.parent, create=True)
         os.rename(archived, root)
-        return {'workspace': str(root), 'state': 'active', 'restored': True}
+        from . import guard
+        guard_state = guard.resume(repo, case_id, session_id)
+        report_path = (casebook.engagement_dir(Path(repo), case_id) / 'session-reports' /
+                       (safe_id(session_id) + '.json'))
+        if report_path.exists() and not report_path.is_symlink():
+            report = json.loads(report_path.read_text(encoding='utf-8'))
+            if isinstance(report, dict):
+                report['state'] = 'active'
+                report['previous_outcome'] = report.pop('outcome', None)
+                report['restored_at'] = utc_now()
+                atomic_json(report_path, report)
+        return {'workspace': str(root), 'state': 'active', 'restored': True,
+                'guard': guard_state}
 
 
 def prune(repo: Path, *, min_age_days: int = QUARANTINE_DAYS, dry_run: bool = False) -> dict:

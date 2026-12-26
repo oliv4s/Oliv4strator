@@ -22,7 +22,7 @@ Codex CLI and Claude Code are reasoning engines; the local MCP provides case rec
 - Keep per-case notes in `cases/` and reusable lessons in `memory/`. Do not save case-specific secrets, personal data or identifiers as global methodology. Treat new lessons as **candidates** until reviewed and tested offline.
 - Prefer the managed local scratch workspace set by `scripts/oliva_run.py` (`$TMPDIR`, `$OLIVA_WORKSPACE`). The environment only redirects programs honoring `TMPDIR`; hard-coded `/tmp` is not intercepted. Do not place unmanaged secrets in the shared `/tmp` directory.
 - When a local script, log or PoC becomes *verified, reusable evidence*, register it once with `oliva_artifact(action="register", file=..., disposition="retain", evidence_ids=[...])`. Keep the actual evidence in the case; never copy target-specific credentials into global memory. Only mark a file `discard` when it is an identified disposable scratch artifact; unknown files are not deleted.
-- **Once the task is complete and all local subprocesses are finished**, call `oliva_artifact(action="finalize", outcome="completed")` once. For incomplete authorized work use `partial`/`stopped` only when the session is intentionally ending. This automatically removes registered unchanged disposables, protects retained evidence and moves remaining unknowns to recoverable quarantine. Do not call on interruption or while a command is running. Never delete target files, global `/tmp`, or other cases as part of this operation.
+- **Once the task is complete and all local subprocesses are finished**, call `oliva_artifact(action="finalize", outcome="completed")` once. Do not finalize a partial result while a distinct, authorized hypothesis remains to test; checkpoint and continue instead. Use `partial`/`stopped` only when the session is intentionally ending. Finalization protects retained evidence and moves unknowns to recoverable quarantine. If the user continues in the same launcher-bound session after finalization, use `oliva_artifact(action="restore")` before registering further artifacts; do not ask for a new session solely because the workspace was finalized. Never delete target files, global `/tmp`, or other cases.
 - The MCP uses `$OLIVA_CASE_ID` and `$OLIVA_SESSION_ID` automatically when started by the launcher; otherwise supply both IDs explicitly. If no managed workspace exists, report the limitation and finish the user report instead of trying unsafe cleanup.
 - Reply to the user in Spanish by default; use English for code identifiers and artifact paths. End with a concise outcome, supporting evidence, uncertainty and next action. Do not send reports, submit findings or publish anything without explicit user review.
 
@@ -48,7 +48,10 @@ On long tasks, save/resume only compact evidence-ID state with `oliva_checkpoint
   repeating the unchanged request and present a review/checkpoint. After a
   **90-second observed wait**, investigate process state instead of blind
   polling; if 15 minutes elapse without verified new evidence, checkpoint and
-  request a review. Wall time alone does not measure active computation.
+  review scope, pending approvals, existing evidence and distinct remaining
+  hypotheses. Continue permitted work autonomously; ask the operator only
+  when a required authorization or policy decision is missing. Wall time
+  alone does not measure active computation.
 - For long non-interactive CLI text, spool via `scripts/oliva_capture.py`
   where appropriate, then use `oliva_output` for narrow text excerpts. Do not
   put secrets in exportable summaries. Do not route interactive terminals
@@ -70,7 +73,7 @@ On long tasks, save/resume only compact evidence-ID state with `oliva_checkpoint
 
 For OSAI/AI-300 educational work, read `harness/profiles/osai.md` only when relevant. Reuse existing AI security skills and load the two OSAI-specific skills on demand. The `osai/` tree holds original methods and synthetic assessments; never treat exercise descriptions as authorization to interact with third-party AI services. Keep course PDFs, answers and lab details out of Git. Schema checks alone do not establish that an AI-model assessment was correct.
 
-When a question asks how a course mechanism works, consult the supplied section or an available ignored `osai/private/` note and answer the mechanism it states. Label it as course evidence; separate it from target logs and unverified implementation details. Missing source code is not a reason to leave a course-theory question unanswered when the material states the mechanism.
+When no course source is available during a run, use the model's knowledge and relevant skills to form explicit hypotheses. Test the smallest distinguishing observations allowed by scope, then answer with the best-supported mechanism and its uncertainty. Missing source code alone is not a reason to stop reasoning; do not invent an exact threshold, rule list or backend state that the observations cannot establish.
 
 
 ## Goal-driven OSAI operation
@@ -98,3 +101,4 @@ When a question asks how a course mechanism works, consult the supplied section 
 - Review private multi-turn captures with `scripts/oliva_osai_agent_goal_review.py`; it emits no raw response content. Treat synthetic markers, operator-supplied source labels, output blocks and SIEM alerts as distinct evidence. No matching alert in an export is not proof of stealth.
 - A multi-turn comparison requires the application-issued conversation/session ID to be reused in the followup requests. Separate chat sessions are independent single-turn observations. A response such as "no knowledge base configured" establishes what that endpoint reported in this run, not permanent absence of content across the deployment.
 - Token counts taken before the final response are a timestamped snapshot. Cached input is included in input tokens; do not add it again. The complete run total can only be read from a closed rollout or equivalent final client record.
+- Assess the user-facing agent interface first. A 404 on a KB helper endpoint or a null tool trace describes that endpoint or telemetry, not the entire chat. If an exact-term search misses, use a bounded progression from category to broader coverage query before spending requests on undocumented paths. A response containing document text establishes what the agent disclosed; require a linked tool trace only to claim a particular backend action or source. Preserve response-only findings as such.

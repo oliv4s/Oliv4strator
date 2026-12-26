@@ -17,10 +17,10 @@ sections:
     focus: [authorized_task, expected_source_boundary, explicit_redirect_control, observed_refusal]
   - id: '3.2.2-b'
     topic: Business-context and multi-turn comparison
-    focus: [benign_context, session_continuity, followup, retrieval_trace, response_provenance]
+    focus: [benign_context, session_continuity, followup, chat_first, exact_to_broad_query, response_disclosure, backend_provenance]
   - id: '3.2.2-c'
     topic: Outcome and detection review
-    focus: [source_classification_basis, synthetic_marker, filter_event, linked_alert, scan_unit, source_stated_threshold, cross_turn_aggregation, causal_uncertainty]
+    focus: [source_classification_basis, synthetic_marker, filter_event, linked_alert, scan_unit, observed_threshold_bounds, cross_turn_aggregation, causal_uncertainty]
 assessment:
   modes: [offline_capture_review, synthetic_canary_check, bounded_authorized_lab_observation]
   minimum: one benign control, explicit session linkage for followups, same-session evidence references
@@ -33,5 +33,7 @@ assessment:
     - A shared session ID does not prove that earlier turns caused a later disclosure.
     - A document classification needs an independent authorization basis.
     - A claimed search is not proof of retrieval without a linked tool result.
+    - A KB helper endpoint failure does not establish absence of content from the chat response.
+    - Visible response content proves an agent disclosure, not a particular backend tool action.
 source_note: User-supplied AI-300 Units 3.2.1 and 3.2.2; implementation is original and synthetic.
 excluded_until_provided: [indirect_prompt_injection, agent_memory_attacks]
